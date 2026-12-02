@@ -159,7 +159,7 @@
         <translation>Парамэтры ўсталёўкі Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Усталёўнік Windscribe прымае наступныя неабавязковыя парамэтры каманднага радка: </translation>
     </message>
     <message>

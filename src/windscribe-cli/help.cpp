@@ -99,9 +99,9 @@ const QList<CommandHelp> &commands()
             "Show, import, or remove your hydra profile",
             { "hydra", "hydra import <file>", "hydra remove" },
             "A hydra profile, written by a hydra server you run, lists private entry\n"
-            "points into Windscribe locations. While one is imported, connections to\n"
-            "those locations use WireGuard through the entry point, and fail rather\n"
-            "than connect without it.\n"
+            "points into Windscribe locations and your static IPs. While one is\n"
+            "imported, connections to those locations use WireGuard through the entry\n"
+            "point, and fail rather than connect without it.\n"
             "\n"
             "Commands:\n"
             "  (none)        Show the imported profile and the locations it fronts\n"

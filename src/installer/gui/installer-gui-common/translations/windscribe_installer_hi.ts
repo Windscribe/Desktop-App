@@ -159,7 +159,7 @@
         <translation>विंडसाइड इंस्टॉल विकल्प</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>विंडसाइड इंस्टॉलर निम्नलिखित वैकल्पिक कॉममंड-लाइन पैरामीटर स्वीकार करता है: </translation>
     </message>
     <message>

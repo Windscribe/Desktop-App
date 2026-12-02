@@ -159,7 +159,7 @@
         <translation>風抄寫員安裝選項</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Windscribe 安裝程式接受以下可選的命令列參數：</translation>
     </message>
     <message>

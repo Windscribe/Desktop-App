@@ -1,8 +1,61 @@
 #include "wifidirectmanager.h"
+
+#include <windows.h>
+#include <setupapi.h>
+#include <vector>
+
 #include "utils/log/categories.h"
 #include "utils/network_utils/wlan_utils_win.h"
 
 #pragma comment(lib, "windowsapp")
+#pragma comment(lib, "setupapi")
+
+namespace {
+
+// Network adapter device class (GUID_DEVCLASS_NET).
+const GUID kNetClassGuid = { 0x4d36e972, 0xe325, 0x11ce, { 0xbf, 0xc1, 0x08, 0x00, 0x2b, 0xe1, 0x03, 0x18 } };
+// Hardware ID of the "Microsoft Wi-Fi Direct Virtual Adapter" (netvwifimp.inf), enumerated by vwifibus. The helper binds
+// ICS only to this adapter, so Secure Hotspot can't work without one.
+const wchar_t *kWifiDirectAdapterHardwareId = L"{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd";
+
+// Returns the number of Microsoft Wi-Fi Direct Virtual Adapters, or -1 if the devices can't be listed. Includes
+// adapters that aren't present right now (e.g. Wi-Fi turned off), which Windows keeps.
+int countWifiDirectAdapters()
+{
+    HDEVINFO devInfo = SetupDiGetClassDevsW(&kNetClassGuid, nullptr, nullptr, 0);
+    if (devInfo == INVALID_HANDLE_VALUE) {
+        qCWarning(LOG_WIFI_SHARED) << "SetupDiGetClassDevs failed:" << ::GetLastError();
+        return -1;
+    }
+
+    int count = 0;
+    SP_DEVINFO_DATA devInfoData = {};
+    devInfoData.cbSize = sizeof(devInfoData);
+    for (DWORD i = 0; SetupDiEnumDeviceInfo(devInfo, i, &devInfoData); ++i) {
+        DWORD size = 0;
+        SetupDiGetDeviceRegistryPropertyW(devInfo, &devInfoData, SPDRP_HARDWAREID, nullptr, nullptr, 0, &size);
+        if (size == 0) {
+            continue;
+        }
+        // Extra zeroed characters guarantee the multi-string is double-terminated.
+        std::vector<wchar_t> ids(size / sizeof(wchar_t) + 2, L'\0');
+        if (!SetupDiGetDeviceRegistryPropertyW(devInfo, &devInfoData, SPDRP_HARDWAREID, nullptr,
+                                               reinterpret_cast<PBYTE>(ids.data()), size, nullptr)) {
+            continue;
+        }
+        for (const wchar_t *id = ids.data(); *id != L'\0'; id += wcslen(id) + 1) {
+            if (_wcsicmp(id, kWifiDirectAdapterHardwareId) == 0) {
+                ++count;
+                break;
+            }
+        }
+    }
+
+    SetupDiDestroyDeviceInfoList(devInfo);
+    return count;
+}
+
+} // namespace
 
 WiFiDirectManager::WiFiDirectManager(QObject *parent) :
     QObject(parent),
@@ -20,7 +73,19 @@ WiFiDirectManager::~WiFiDirectManager()
 
 bool WiFiDirectManager::isSupported()
 {
-    return true;
+    QMutexLocker locker(&mutex_);
+    if (!isSupported_.has_value()) {
+        const int count = countWifiDirectAdapters();
+        if (count < 0) {
+            // Can't tell; allow it, and let the ICS check when the hotspot starts report a failure.
+            isSupported_ = true;
+        } else {
+            isSupported_ = count > 0;
+            qCInfo(LOG_WIFI_SHARED) << "Microsoft Wi-Fi Direct Virtual Adapters found:" << count
+                                    << (count > 0 ? "" : "(Secure Hotspot not supported by this Wi-Fi adapter)");
+        }
+    }
+    return *isSupported_;
 }
 
 bool WiFiDirectManager::start(const QString &ssid, const QString &password)

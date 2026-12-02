@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>Цей профіль hydra створено старою версією hydra, і він вказує лише один сервер; попросіть новий.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Непідтримувана версія профілю hydra; застосунок читає версію 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Непідтримувана версія профілю hydra; застосунок читає версії 2 і 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>Недійсний профіль hydra: all має бути true або false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 має бути масивом</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Недійсний профіль hydra: немає жодного front або статичної IP-адреси.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Недійсний профіль hydra: немає жодного front.</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>Недійсний профіль hydra: front %1: запис %2 вказано двічі.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Недійсний профіль hydra: статична IP-адреса %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 вказано двічі</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 через %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 через %2 (немає в списку серверів)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (немає серед ваших статичних IP-адрес)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

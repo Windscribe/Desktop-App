@@ -284,6 +284,9 @@ MainWindow::MainWindow() :
     connect(mainWindowController_->getPreferencesWindow(), &PreferencesWindow::PreferencesWindowItem::removeHydraProfileClick, this, &MainWindow::onPreferencesRemoveHydraProfileClick);
     // A front is named as the server list names its datacenter, so the list follows the locations.
     connect(backend_->locationsModelManager()->locationsModel(), &QAbstractItemModel::modelReset, this, &MainWindow::updateHydraProfileInPreferences);
+    // Static IPs arrive after the server list, as inserted rows.
+    connect(backend_->locationsModelManager()->locationsModel(), &QAbstractItemModel::rowsInserted, this, &MainWindow::updateHydraProfileInPreferences);
+    connect(backend_->locationsModelManager()->locationsModel(), &QAbstractItemModel::rowsRemoved, this, &MainWindow::updateHydraProfileInPreferences);
     updateHydraProfileInPreferences();
     connect(mainWindowController_->getPreferencesWindow(), &PreferencesWindow::PreferencesWindowItem::advancedParametersClicked, this, &MainWindow::onPreferencesAdvancedParametersClicked);
     connect(mainWindowController_->getPreferencesWindow(), &PreferencesWindow::PreferencesWindowItem::currentNetworkUpdated, this, &MainWindow::onCurrentNetworkUpdated);
@@ -1264,7 +1267,12 @@ void MainWindow::onPreferencesImportHydraProfileClick()
         onPreferencesReportErrorToUser(tr("Unable to import hydra profile"), error);
         return;
     }
-    qCInfo(LOG_BASIC) << "Hydra profile imported:" << profile->fronts().size() << "front(s)";
+    if (profile->staticIps().isEmpty()) {
+        qCInfo(LOG_BASIC) << "Hydra profile imported:" << profile->fronts().size() << "front(s)";
+    } else {
+        qCInfo(LOG_BASIC) << "Hydra profile imported:" << profile->fronts().size() << "front(s)," << profile->staticIps().size()
+                          << "static IP(s)";
+    }
     updateHydraProfileInPreferences();
     backend_->reconnectIfHydraFrontChanged(before, profile);
 }
@@ -1286,7 +1294,8 @@ void MainWindow::updateHydraProfileInPreferences()
     HydraProfile::Locations shown;
     if (profile) {
         const gui_locations::LocationsModelManager *locations = backend_->locationsModelManager();
-        shown = profile->locations([locations](int datacenterId) { return locations->cityNameForDatacenter(datacenterId); });
+        shown = profile->locations([locations](int datacenterId) { return locations->cityNameForDatacenter(datacenterId); },
+                                   [locations](const QString &server) { return locations->staticIpNameForServer(server); });
     }
     // A file the app can no longer read, such as a version 1 profile, stays listed so it can be removed.
     const QString problem = !profile && !error.isEmpty() ? tr("The imported hydra profile is not in use. %1").arg(error) : QString();

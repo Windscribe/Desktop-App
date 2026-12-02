@@ -159,8 +159,8 @@
         <translation>Tùy chọn cài đặt Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
-        <translation>Trình cài đặt Windscribe chấp nhận các tham số dòng commmand tùy chọn sau: </translation>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
+        <translation>Trình cài đặt Windscribe chấp nhận các tham số dòng command tùy chọn sau: </translation>
     </message>
     <message>
         <source>Show this information.</source>

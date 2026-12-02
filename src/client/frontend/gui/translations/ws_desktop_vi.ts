@@ -2947,8 +2947,8 @@ Nếu việc cài đặt lại không hiệu quả, vui lòng liên hệ với b
         <translation>Hồ sơ hydra này thuộc phiên bản hydra cũ và chỉ chỉ định một máy chủ; hãy yêu cầu hồ sơ mới.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Phiên bản hồ sơ hydra không được hỗ trợ; ứng dụng này đọc phiên bản 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Phiên bản hồ sơ hydra không được hỗ trợ; ứng dụng này đọc phiên bản 2 và 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Nếu việc cài đặt lại không hiệu quả, vui lòng liên hệ với b
         <translation>Hồ sơ hydra không hợp lệ: all phải là true hoặc false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 phải là mảng</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Hồ sơ hydra không hợp lệ: không có front hoặc IP tĩnh nào.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Hồ sơ hydra không hợp lệ: không có front nào.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Nếu việc cài đặt lại không hiệu quả, vui lòng liên hệ với b
         <translation>Hồ sơ hydra không hợp lệ: front %1: mục %2 bị liệt kê hai lần.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Hồ sơ hydra không hợp lệ: IP tĩnh %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 bị liệt kê hai lần</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 qua %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 qua %2 (không có trong danh sách máy chủ)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (không có trong IP tĩnh của bạn)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

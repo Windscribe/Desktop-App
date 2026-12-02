@@ -48,5 +48,5 @@ private:
     enum {STATE_CONNECTING_CONNECTED, STATE_DISCONNECTED};
     int sharingState_;
 
-    void updateICS(const QString &vpnAdapterName);
+    void updateICS();
 };

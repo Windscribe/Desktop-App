@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>此 hydra 配置文件来自旧版 hydra，仅指定一台服务器；请索取新的配置文件。</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>不支持的 hydra 配置文件版本；此应用读取版本 2。</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>不支持的 hydra 配置文件版本；此应用读取版本 2 和 3。</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>无效的 hydra 配置文件：all 必须为 true 或 false。</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 必须是数组</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>无效的 hydra 配置文件：没有任何 front 或静态 IP。</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>无效的 hydra 配置文件：没有任何 front。</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>无效的 hydra 配置文件：front %1：条目 %2 重复列出。</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>无效的 hydra 配置文件：静态 IP %1：%2。</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 重复列出</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1，经由 %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1，经由 %2（不在服务器列表中）</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1（不在你的静态 IP 中）</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

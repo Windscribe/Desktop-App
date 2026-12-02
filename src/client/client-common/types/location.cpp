@@ -19,6 +19,7 @@ bool City::operator==(const City &other) const
            other.staticIpShortName == staticIpShortName &&
            other.staticIpType == staticIpType &&
            other.staticIp == staticIp &&
+           other.staticIpWgIp == staticIpWgIp &&
            other.customConfigType == customConfigType &&
            other.customConfigProtocol == customConfigProtocol &&
            other.customConfigPort == customConfigPort &&

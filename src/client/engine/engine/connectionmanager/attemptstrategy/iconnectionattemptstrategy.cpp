@@ -70,6 +70,16 @@ CurrentConnectionDescr IConnectionAttemptStrategy::descrForSelectedNode(location
         // for static ip with wireguard protocol override id to wg_ip
         if (ccd.protocol == types::Protocol::WIREGUARD) {
             ccd.ip = locationInfo->getWgIpForSelectedNode();
+            if (const auto hydra = HydraProfile::load()) {
+                if (const auto *entry = hydra->staticIpForServer(ccd.ip)) {
+                    // Only the address dialled changes: the key, and the config fetched for the static IP, stay its own.
+                    ccd.portBeforeHydra = ccd.port;
+                    ccd.hydraDatacenter = entry->server;
+                    ccd.ip = entry->entryIp;
+                    ccd.port = entry->entryPort;
+                    qCInfo(LOG_CONNECTION).noquote() << "Selected hydra entry" << entry->redactedEndpoint() << "for static IP" << entry->server;
+                }
+            }
         }
     } else if (ccd.protocol.isWireGuardProtocol()) {
         if (const auto hydra = HydraProfile::load()) {
@@ -78,10 +88,10 @@ CurrentConnectionDescr IConnectionAttemptStrategy::descrForSelectedNode(location
                 // server's own WireGuard port. Whichever node was selected, the entry replaces its IP and
                 // the port the user picked.
                 ccd.portBeforeHydra = ccd.port;
-                ccd.hydraDatacenter = front->datacenter;
+                ccd.hydraDatacenter = front->loggedDatacenter();
                 ccd.ip = front->entryIp;
                 ccd.port = front->entryPort;
-                qCInfo(LOG_CONNECTION).noquote() << "Selected hydra entry" << front->redactedEndpoint() << "for" << front->datacenter;
+                qCInfo(LOG_CONNECTION).noquote() << "Selected hydra entry" << front->redactedEndpoint() << "for" << front->loggedDatacenter();
             }
         }
     }

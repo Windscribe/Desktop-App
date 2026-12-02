@@ -413,13 +413,15 @@ void ConnectionWindowItem::setHydraProfile(bool imported, const HydraProfile::Lo
 
 void ConnectionWindowItem::updateHydraProfileDescription()
 {
-    // The rows name the locations to select; "All locations" stands alone.
+    // The rows name the locations to select; "All locations" stands for every location in the server list, and
+    // only the profile's static IPs follow it.
     const bool usable = hydraImported_ && hydraProblem_.isEmpty();
     QStringList rows;
-    if (usable && hydraLocations_.all) {
-        rows << tr("All locations");
-    } else if (usable) {
-        rows = hydraLocations_.shown;
+    if (usable) {
+        if (hydraLocations_.all) {
+            rows << tr("All locations");
+        }
+        rows << hydraLocations_.shown;
     }
     for (int i = 0; i < HydraProfile::kShownLocations; ++i) {
         const bool show = i < rows.size();
@@ -442,7 +444,7 @@ void ConnectionWindowItem::updateHydraProfileDescription()
         hydraProfileGroup_->setDescription(tr("Connect to Windscribe through a private hydra server you run. Applies to WireGuard."), url);
     } else if (!hydraProblem_.isEmpty()) {
         hydraProfileGroup_->setDescription(hydraProblem_, url);
-    } else if (hydraLocations_.all) {
+    } else if (hydraLocations_.all && hydraLocations_.more == 0) {
         hydraProfileGroup_->setDescription(QString());
     } else {
         QStringList lines;
@@ -451,9 +453,11 @@ void ConnectionWindowItem::updateHydraProfileDescription()
         } else if (hydraLocations_.more > 1) {
             lines << tr("+%1 more locations").arg(hydraLocations_.more);
         }
-        lines << (hydraLocations_.shown.size() + hydraLocations_.more == 1
-                      ? tr("Select this location to connect through your hydra server.")
-                      : tr("Select one of these locations to connect through your hydra server."));
+        if (!hydraLocations_.all) {
+            lines << (hydraLocations_.shown.size() + hydraLocations_.more == 1
+                          ? tr("Select this location to connect through your hydra server.")
+                          : tr("Select one of these locations to connect through your hydra server."));
+        }
         hydraProfileGroup_->setDescription(lines.join("\n"), url);
     }
 }

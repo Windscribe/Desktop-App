@@ -2947,8 +2947,8 @@ Jika penginstalan ulang tidak membantu, hubungi dukungan Windscribe untuk mendap
         <translation>Profil hydra ini berasal dari hydra versi lama dan hanya menyebut satu server; mintalah yang baru.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Versi profil hydra tidak didukung; aplikasi ini membaca versi 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Versi profil hydra tidak didukung; aplikasi ini membaca versi 2 dan 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Jika penginstalan ulang tidak membantu, hubungi dukungan Windscribe untuk mendap
         <translation>Profil hydra tidak valid: all harus true atau false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 harus berupa array</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Profil hydra tidak valid: tidak memiliki front atau IP statis.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Profil hydra tidak valid: tidak memiliki front.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Jika penginstalan ulang tidak membantu, hubungi dukungan Windscribe untuk mendap
         <translation>Profil hydra tidak valid: front %1: entri %2 tercantum dua kali.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Profil hydra tidak valid: IP statis %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 tercantum dua kali</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 melalui %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 melalui %2 (tidak ada di daftar server)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (tidak ada di IP statis Anda)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

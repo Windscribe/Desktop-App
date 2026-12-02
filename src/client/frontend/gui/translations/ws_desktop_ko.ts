@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>이 hydra 프로필은 이전 버전의 hydra에서 생성되었으며 서버 하나만 지정합니다. 새 프로필을 요청하세요.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>지원되지 않는 hydra 프로필 버전입니다. 이 앱은 버전 2를 읽습니다.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>지원되지 않는 hydra 프로필 버전입니다. 이 앱은 버전 2와 3을 읽습니다.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>잘못된 hydra 프로필: all은 true 또는 false여야 합니다.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1은(는) 배열이어야 합니다</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>잘못된 hydra 프로필: 프런트나 고정 IP가 없습니다.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>잘못된 hydra 프로필: 프런트가 없습니다.</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>잘못된 hydra 프로필: 프런트 %1: 항목 %2이(가) 중복되었습니다.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>잘못된 hydra 프로필: 고정 IP %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1이(가) 중복되었습니다</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1(%2 경유)</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1(%2 경유, 서버 목록에 없음)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1(내 고정 IP에 없음)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

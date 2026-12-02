@@ -1677,7 +1677,7 @@ Yeniden başlattıktan sonra da sorun devam ederse lütfen bir hata ayıklama g�
     </message>
     <message>
         <source>This is an experimental feature that attempts to combat traffic correlation attacks on adversarial networks. When enabled, the app will generate random activity over the tunnel, and upload and download random data at chosen intervals.</source>
-        <translation>Bu, düşmanca ağlarda trafik korelasyonu saldırılarına karşı koymayı amaçlayan deneysel bir özelliktir. Etkinleştirildiğinde uygulama tünel üzerinden rastgele etkinlik üretir ve seçilen aralıklarla rastgele veri yükleyip indirir.</translation>
+        <translation>Bu, düşman ağlara yönelik trafik korelasyon saldırılarıyla mücadele etmeye çalışan deneysel bir özelliktir. Etkinleştirildiğinde, uygulama tünel üzerinden rastgele etkinlik oluşturur ve seçilen aralıklarla rastgele verileri karşıya yükler ve indirir.</translation>
     </message>
     <message>
         <source>Fake Traffic Volume</source>
@@ -1816,7 +1816,7 @@ Yeniden başlattıktan sonra da sorun devam ederse lütfen bir hata ayıklama g�
     </message>
     <message>
         <source>Hide from Dock</source>
-        <translation>Dock&apos;ta Gizle</translation>
+        <translation>Dock&apos;tan Gizle</translation>
     </message>
     <message>
         <source>Pin Windscribe near the system tray or menu bar.</source>
@@ -2153,7 +2153,7 @@ Connect to a network first</source>
     </message>
     <message>
         <source>Discard</source>
-        <translation>Vazgeç</translation>
+        <translation>Kaydetme</translation>
     </message>
     <message>
         <source>You have unsaved changes in edit fields. Do you want to save them?</source>
@@ -2947,8 +2947,8 @@ Yeniden kurmak işe yaramazsa lütfen yardım için Windscribe destek ekibiyle i
         <translation>Bu hydra profili eski bir hydra sürümüne ait ve tek bir sunucu belirtiyor; yenisini isteyin.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Desteklenmeyen hydra profili sürümü; bu uygulama sürüm 2&apos;yi okur.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Desteklenmeyen hydra profili sürümü; bu uygulama sürüm 2 ve 3&apos;ü okur.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Yeniden kurmak işe yaramazsa lütfen yardım için Windscribe destek ekibiyle i
         <translation>Geçersiz hydra profili: all, true veya false olmalı.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 bir dizi olmalı</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Geçersiz hydra profili: hiç front veya statik IP yok.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Geçersiz hydra profili: hiç front yok.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Yeniden kurmak işe yaramazsa lütfen yardım için Windscribe destek ekibiyle i
         <translation>Geçersiz hydra profili: front %1: %2 girdisi iki kez listelenmiş.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Geçersiz hydra profili: statik IP %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 iki kez listelenmiş</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%2 üzerinden %1</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%2 üzerinden %1 (sunucu listesinde yok)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (statik IP&apos;lerinizde yok)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

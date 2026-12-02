@@ -159,8 +159,8 @@
         <translation>گزینه های نصب Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
-        <translation>نصب کننده Windscribe پارامترهای خط commmand اختیاری زیر را می پذیرد: </translation>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
+        <translation>نصب کننده Windscribe پارامترهای خط command اختیاری زیر را می پذیرد: </translation>
     </message>
     <message>
         <source>Show this information.</source>

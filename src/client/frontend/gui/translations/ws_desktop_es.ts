@@ -2947,8 +2947,8 @@ Si la reinstalación no ayuda, póngase en contacto con el soporte de Windscribe
         <translation>Este perfil de hydra es de una versión anterior de hydra y nombra un solo servidor; solicita uno nuevo.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Versión de perfil de hydra no compatible; esta aplicación lee la versión 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Versión de perfil de hydra no compatible; esta aplicación lee las versiones 2 y 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Si la reinstalación no ayuda, póngase en contacto con el soporte de Windscribe
         <translation>Perfil de hydra no válido: all debe ser true o false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 debe ser una matriz</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Perfil de hydra no válido: no tiene fronts ni IPs estáticas.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Perfil de hydra no válido: no tiene fronts.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Si la reinstalación no ayuda, póngase en contacto con el soporte de Windscribe
         <translation>Perfil de hydra no válido: front %1: la entrada %2 aparece dos veces.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Perfil de hydra no válido: IP estática %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 aparece dos veces</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 a través de %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 a través de %2 (no está en la lista de servidores)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (no está en tus IPs estáticas)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

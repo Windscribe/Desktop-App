@@ -34,6 +34,14 @@ bool WifiSharing::isSupported()
 
 void WifiSharing::startSharing(const QString &ssid, const QString &password)
 {
+    // The GUI disables Secure Hotspot when it isn't supported; this covers any other caller.
+    if (!wifiDirectManager_->isSupported())
+    {
+        qCWarning(LOG_WIFI_SHARED) << "Secure Hotspot not started: not supported by this Wi-Fi adapter";
+        emit failed(WIFI_SHARING_ERROR_OTHER);
+        return;
+    }
+
     if (!icsManager_->startIcs())
     {
         qCWarning(LOG_WIFI_SHARED) << "icsManager_->startIcs() failed";
@@ -75,7 +83,7 @@ void WifiSharing::switchSharingForConnected(const QString &vpnAdapterName)
     sharingState_ = STATE_CONNECTING_CONNECTED;
     if (isSharingStarted_)
     {
-        updateICS(vpnAdapterName);
+        updateICS();
     }
 }
 
@@ -89,7 +97,7 @@ void WifiSharing::onWifiDirectStarted()
     if (isSharingStarted_ && !vpnAdapterName_.isEmpty())
     {
         qCDebug(LOG_WIFI_SHARED) << "WifiSharing::onWlanStarted";
-        updateICS(vpnAdapterName_);
+        updateICS();
     }
 }
 
@@ -99,25 +107,14 @@ void WifiSharing::onWifiDirectFailed(WIFI_SHARING_ERROR error)
     emit failed(error);
 }
 
-void WifiSharing::updateICS(const QString &vpnAdapterName)
+void WifiSharing::updateICS()
 {
     qCDebug(LOG_WIFI_SHARED) << "WifiSharing::updateICS()";
-    icsManager_->changeIcs(vpnAdapterName);
-    //FIXME:
-//    qCDebug(LOG_WLAN_MANAGER) << "WifiSharing::updateICS()";
-//    bool bSuccess;
-//    GUID guidAdapter = getGuidForPrimaryAdapter(bSuccess, state == STATE_CONNECTING_CONNECTED, vpnAdapterName);
-
-//    if (!bSuccess)
-//    {
-//        qCDebug(LOG_WLAN_MANAGER) << "Can't detect primary network adapter for sharing";
-//    }
-//    else
-//    {
-//        GUID wlanGuid;
-//        tetheringManager_->getHostedNetworkInterfaceGuid(wlanGuid);
-//        icsManager_->changeIcsSettings(guidAdapter, wlanGuid);
-//    }
+    // A failure is left alone: it can happen before the hotspot adapter is ready, and the bind is attempted again
+    // when the hotspot reports started. See the helper log for the connections it could see.
+    if (!icsManager_->changeIcs(vpnAdapterName_)) {
+        qCWarning(LOG_WIFI_SHARED) << "Failed to bind ICS to" << vpnAdapterName_;
+    }
 }
 
 GUID getGuidForPrimaryAdapter(bool &bSuccess, bool bForVpnAdapter, const QString &vpnAdapterName)

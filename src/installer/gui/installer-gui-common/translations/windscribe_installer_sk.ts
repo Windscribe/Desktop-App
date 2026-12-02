@@ -159,7 +159,7 @@
         <translation>Možnosti inštalácie Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Inštalátor Windscribe umožňuje použitie nasledujúcich voliteľných parametrov príkazového riadku: </translation>
     </message>
     <message>

@@ -10,18 +10,22 @@
 
 namespace {
 
-// Whether a hydra front stands in for this location's datacenter, matched by the datacenter's id.
+// Whether a hydra entry stands in for this location: a front for its datacenter, matched by the datacenter's id,
+// or, for a static IP, a static IP entry for its WireGuard server address.
 bool isHydraFronted(const QSharedPointer<locationsmodel::BaseLocationInfo> &bli)
 {
-    if (bli->locationId().isStaticIpsLocation()) {
-        return false;
-    }
     const auto li = qSharedPointerDynamicCast<locationsmodel::MutableLocationInfo>(bli);
     if (li.isNull()) {
         return false;
     }
     const auto hydra = HydraProfile::load();
-    return hydra && hydra->frontForDatacenter(li->getDatacenterId()) != nullptr;
+    if (!hydra) {
+        return false;
+    }
+    if (bli->locationId().isStaticIpsLocation()) {
+        return hydra->staticIpForServer(li->getWgIpForSelectedNode()) != nullptr;
+    }
+    return hydra->frontForDatacenter(li->getDatacenterId()) != nullptr;
 }
 
 }  // namespace

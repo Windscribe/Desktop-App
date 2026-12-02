@@ -113,9 +113,12 @@ std::optional<HydraProfile::Front> parseFront(const QJsonValue &value, bool stri
 
     HydraProfile::Front f;
     QString protocol = "wireguard";
+    // datacenter and exit_port may be left out (the app matches on datacenter_id and never uses exit_port);
+    // when present they're checked as before.
     if (!readString(obj, "location", false, f.location, error) ||
-        !readHostname(obj, "datacenter", strict, f.datacenter, error) || !readId(obj, "datacenter_id", f.datacenterId, error) ||
-        !readPort(obj, "exit_port", f.exitPort, error) ||
+        (obj.contains("datacenter") && !readHostname(obj, "datacenter", strict, f.datacenter, error)) ||
+        !readId(obj, "datacenter_id", f.datacenterId, error) ||
+        (obj.contains("exit_port") && !readPort(obj, "exit_port", f.exitPort, error)) ||
         !readIpv4(obj, "entry_ip", f.entryIp, error) || !readPort(obj, "entry_port", f.entryPort, error) ||
         !readString(obj, "protocol", false, protocol, error)) {
         return std::nullopt;
@@ -125,6 +128,31 @@ std::optional<HydraProfile::Front> parseFront(const QJsonValue &value, bool stri
         return std::nullopt;
     }
     return f;
+}
+
+std::optional<HydraProfile::StaticIp> parseStaticIp(const QJsonValue &value, bool strict, QString &error)
+{
+    if (!value.isObject()) {
+        error = QObject::tr("must be an object");
+        return std::nullopt;
+    }
+    const QJsonObject obj = value.toObject();
+    const QString unknown = unknownKey(obj, {"server", "exit_port", "entry_ip", "entry_port"});
+    if (strict && !unknown.isEmpty()) {
+        error = QObject::tr("unknown field %1").arg(unknown);
+        return std::nullopt;
+    }
+
+    HydraProfile::StaticIp s;
+    if (!readIpv4(obj, "server", s.server, error) || !readPort(obj, "exit_port", s.exitPort, error) ||
+        !readIpv4(obj, "entry_ip", s.entryIp, error) || !readPort(obj, "entry_port", s.entryPort, error)) {
+        return std::nullopt;
+    }
+    if (strict && s.server == "0.0.0.0") {
+        error = QObject::tr("%1 must be an IPv4 address").arg("server");
+        return std::nullopt;
+    }
+    return s;
 }
 
 }  // namespace
@@ -150,11 +178,17 @@ std::optional<HydraProfile> HydraProfile::parse(const QByteArray &json, QString 
         error = QObject::tr("This hydra profile is from an older hydra and names one server; ask for a new one.");
         return std::nullopt;
     }
-    if (strict && (!obj["version"].isDouble() || obj["version"].toDouble() != 2)) {
-        error = QObject::tr("Unsupported hydra profile version; this app reads version 2.");
+    // Version 3 is version 2 with static_ips; hydra writes 2 when there are none, which apps without them still read.
+    const bool version3 = obj["version"].isDouble() && obj["version"].toDouble() == 3;
+    if (strict && (!obj["version"].isDouble() || (obj["version"].toDouble() != 2 && !version3))) {
+        error = QObject::tr("Unsupported hydra profile version; this app reads versions 2 and 3.");
         return std::nullopt;
     }
-    const QString unknown = unknownKey(obj, {"version", "kind", "hydra_id", "created_at", "all", "fronts"});
+    QSet<QString> fields = {"version", "kind", "hydra_id", "created_at", "all", "fronts"};
+    if (version3) {
+        fields << "static_ips";
+    }
+    const QString unknown = unknownKey(obj, fields);
     if (strict && !unknown.isEmpty()) {
         error = QObject::tr("Invalid hydra profile: unknown field %1.").arg(unknown);
         return std::nullopt;
@@ -175,9 +209,24 @@ std::optional<HydraProfile> HydraProfile::parse(const QByteArray &json, QString 
         }
         p.all_ = obj["all"].toBool();
     }
+    if (strict && version3) {
+        // fronts stays required, though it may be empty; static_ips may be left out.
+        if (!obj.contains("fronts")) {
+            error = QObject::tr("Invalid hydra profile: %1.").arg(QObject::tr("%1 is required").arg("fronts"));
+            return std::nullopt;
+        }
+        for (const QString &key : {QString("fronts"), QString("static_ips")}) {
+            if (obj.contains(key) && !obj[key].isArray()) {
+                error = QObject::tr("Invalid hydra profile: %1.").arg(QObject::tr("%1 must be an array").arg(key));
+                return std::nullopt;
+            }
+        }
+    }
     const QJsonArray fronts = obj["fronts"].toArray();
-    if (fronts.isEmpty()) {
-        error = QObject::tr("Invalid hydra profile: it has no fronts.");
+    const QJsonArray staticIps = obj["static_ips"].toArray();
+    if (fronts.isEmpty() && staticIps.isEmpty()) {
+        error = version3 ? QObject::tr("Invalid hydra profile: it has no fronts or static IPs.")
+                         : QObject::tr("Invalid hydra profile: it has no fronts.");
         return std::nullopt;
     }
     QSet<QString> endpoints;
@@ -193,6 +242,27 @@ std::optional<HydraProfile> HydraProfile::parse(const QByteArray &json, QString 
         }
         endpoints.insert(front->endpoint());
         p.fronts_ << *front;
+    }
+    QSet<QString> servers;
+    for (int i = 0; i < staticIps.size(); ++i) {
+        const auto staticIp = parseStaticIp(staticIps[i], strict, fieldError);
+        if (!staticIp) {
+            error = QObject::tr("Invalid hydra profile: static IP %1: %2.").arg(i + 1).arg(fieldError);
+            return std::nullopt;
+        }
+        QString twice;
+        if (strict && endpoints.contains(staticIp->endpoint())) {
+            twice = "entry " + staticIp->endpoint();
+        } else if (strict && servers.contains(staticIp->server)) {
+            twice = "server " + staticIp->server;
+        }
+        if (!twice.isEmpty()) {
+            error = QObject::tr("Invalid hydra profile: static IP %1: %2.").arg(i + 1).arg(QObject::tr("%1 is listed twice").arg(twice));
+            return std::nullopt;
+        }
+        endpoints.insert(staticIp->endpoint());
+        servers.insert(staticIp->server);
+        p.staticIps_ << *staticIp;
     }
     p.json_ = json;
     return p;
@@ -235,7 +305,21 @@ const HydraProfile::Front *HydraProfile::frontForDatacenter(int datacenterId) co
     return nullptr;
 }
 
-QStringList HydraProfile::summary(const std::function<QString(int datacenterId)> &serverListName) const
+const HydraProfile::StaticIp *HydraProfile::staticIpForServer(const QString &server) const
+{
+    if (server.isEmpty()) {
+        return nullptr;
+    }
+    for (const StaticIp &s : staticIps_) {
+        if (s.server == server) {
+            return &s;
+        }
+    }
+    return nullptr;
+}
+
+QStringList HydraProfile::summary(const std::function<QString(int datacenterId)> &serverListName,
+                                  const std::function<QString(const QString &server)> &staticIpName) const
 {
     QStringList lines;
     for (const Front &f : fronts_) {
@@ -244,9 +328,12 @@ QStringList HydraProfile::summary(const std::function<QString(int datacenterId)>
             lines << QObject::tr("%1 via %2").arg(name, f.endpoint());
         } else {
             // No connection goes through this front, so only here is the profile's free-text label shown.
-            lines << QObject::tr("%1 via %2 (not in the server list)").arg(f.location.isEmpty() ? f.datacenter : f.location,
-                                                                           f.endpoint());
+            lines << QObject::tr("%1 via %2 (not in the server list)").arg(f.label(), f.endpoint());
         }
+    }
+    for (const StaticIp &s : staticIps_) {
+        const QString name = staticIpName ? staticIpName(s.server) : QString();
+        lines << QObject::tr("%1 via %2").arg(name.isEmpty() ? QObject::tr("%1 (not in your static IPs)").arg(s.server) : name, s.endpoint());
     }
     return lines;
 }
@@ -300,21 +387,29 @@ bool HydraProfile::remove()
     return !QFile::exists(path()) || QFile::remove(path());
 }
 
-HydraProfile::Locations HydraProfile::locations(const std::function<QString(int datacenterId)> &serverListName) const
+HydraProfile::Locations HydraProfile::locations(const std::function<QString(int datacenterId)> &serverListName,
+                                                const std::function<QString(const QString &server)> &staticIpName) const
 {
     Locations out;
-    if (all_) {
-        out.all = true;
-        return out;
-    }
-    for (const Front &f : fronts_) {
-        if (out.shown.size() == kShownLocations) {
+    out.all = all();
+    // "All locations" stands for every front, in a row of its own; static IPs aren't among them.
+    const int rows = out.all ? kShownLocations - 1 : kShownLocations;
+    const auto add = [&out, rows](const QString &name) {
+        if (out.shown.size() == rows) {
             ++out.more;
-            continue;
+        } else {
+            out.shown << name;
         }
-        const QString name = serverListName ? serverListName(f.datacenterId) : QString();
-        out.shown << (name.isEmpty() ? QObject::tr("%1 (not in the server list)").arg(f.location.isEmpty() ? f.datacenter : f.location)
-                                     : name);
+    };
+    if (!out.all) {
+        for (const Front &f : fronts_) {
+            const QString name = serverListName ? serverListName(f.datacenterId) : QString();
+            add(name.isEmpty() ? QObject::tr("%1 (not in the server list)").arg(f.label()) : name);
+        }
+    }
+    for (const StaticIp &s : staticIps_) {
+        const QString name = staticIpName ? staticIpName(s.server) : QString();
+        add(name.isEmpty() ? QObject::tr("%1 (not in your static IPs)").arg(s.server) : name);
     }
     return out;
 }

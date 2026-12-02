@@ -2947,8 +2947,8 @@ Ak preinštalovanie nepomôže, obráťte sa na podporu Windscribe a požiadajte
         <translation>Tento profil hydra pochádza zo staršej verzie hydra a uvádza iba jeden server; požiadajte o nový.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Nepodporovaná verzia profilu hydra; táto aplikácia číta verziu 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Nepodporovaná verzia profilu hydra; táto aplikácia číta verzie 2 a 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Ak preinštalovanie nepomôže, obráťte sa na podporu Windscribe a požiadajte
         <translation>Neplatný profil hydra: all musí byť true alebo false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 musí byť pole</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Neplatný profil hydra: neobsahuje žiadne fronts ani statické IP adresy.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Neplatný profil hydra: neobsahuje žiadne fronts.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Ak preinštalovanie nepomôže, obráťte sa na podporu Windscribe a požiadajte
         <translation>Neplatný profil hydra: front %1: položka %2 je uvedená dvakrát.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Neplatný profil hydra: statická IP adresa %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 je uvedené dvakrát</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 cez %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 cez %2 (nie je v zozname serverov)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (nie je medzi vašimi statickými IP adresami)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

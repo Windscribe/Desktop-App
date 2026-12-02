@@ -22,6 +22,8 @@ struct City
     QString staticIpShortName;
     QString staticIpType;
     QString staticIp;
+    // The WireGuard server address the app dials for this static IP (the static IP list's wg_ip).
+    QString staticIpWgIp;
 
     // specific for custom config location
     CUSTOM_CONFIG_TYPE customConfigType = CUSTOM_CONFIG_OPENVPN;

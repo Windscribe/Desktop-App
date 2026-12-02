@@ -38,7 +38,7 @@ struct CurrentConnectionDescr
     // Set when a hydra front replaced ip and port: the port the attempt asked for, which is what the
     // user sees and what a network's preferred protocol records. The entry port only works via hydra.
     uint portBeforeHydra = 0;
-    // Set with portBeforeHydra: the datacenter the front stands in for, as the profile names it.
+    // Set with portBeforeHydra: the datacenter's hostname the front stands in for, or a static IP's server.
     QString hydraDatacenter;
 
     // OpenVPN payload; filled only for custom-config attempts. The finished .ovpn text: body plus

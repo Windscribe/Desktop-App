@@ -636,7 +636,12 @@ IPC::CliCommands::Acknowledge LocalIPCServer::hydraProfileAnswer(const IPC::CliC
     } else if (!cmd.json_.isEmpty()) {
         profile = HydraProfile::save(cmd.json_, error);
         if (profile) {
-            qCInfo(LOG_BASIC) << "Hydra profile imported:" << profile->fronts().size() << "front(s)";
+            if (profile->staticIps().isEmpty()) {
+                qCInfo(LOG_BASIC) << "Hydra profile imported:" << profile->fronts().size() << "front(s)";
+            } else {
+                qCInfo(LOG_BASIC) << "Hydra profile imported:" << profile->fronts().size() << "front(s),"
+                                  << profile->staticIps().size() << "static IP(s)";
+            }
         }
     } else {
         profile = HydraProfile::load(&error);
@@ -658,9 +663,8 @@ IPC::CliCommands::Acknowledge LocalIPCServer::hydraProfileAnswer(const IPC::CliC
     QStringList lines;
     lines << tr("Hydra profile %1:").arg(profile->id().isEmpty() ? tr("(unnamed)") : profile->id());
     const gui_locations::LocationsModelManager *locations = backend_->locationsModelManager();
-    const QStringList fronts = profile->summary([locations](int datacenterId) {
-        return locations->cityNameForDatacenter(datacenterId);
-    });
+    const QStringList fronts = profile->summary([locations](int datacenterId) { return locations->cityNameForDatacenter(datacenterId); },
+                                                [locations](const QString &server) { return locations->staticIpNameForServer(server); });
     for (const QString &front : fronts) {
         lines << "  " + front;
     }

@@ -548,6 +548,34 @@ int LocationsModel::datacenterIdForLocation(const LocationID &lid) const
     return 0;
 }
 
+QString LocationsModel::staticIpNameForServer(const QString &server) const
+{
+    const LocationItem *staticIps = mapLocations_.value(LocationID::createTopStaticLocationId());
+    if (server.isEmpty() || !staticIps) {
+        return QString();
+    }
+    for (const types::City &city : staticIps->location().cities) {
+        if (city.staticIpWgIp == server) {
+            return city.id.city();
+        }
+    }
+    return QString();
+}
+
+QString LocationsModel::staticIpServerForLocation(const LocationID &lid) const
+{
+    const LocationItem *staticIps = mapLocations_.value(LocationID::createTopStaticLocationId());
+    if (!lid.isStaticIpsLocation() || !staticIps) {
+        return QString();
+    }
+    for (const types::City &city : staticIps->location().cities) {
+        if (city.id == lid) {
+            return city.staticIpWgIp;
+        }
+    }
+    return QString();
+}
+
 QJsonArray LocationsModel::favoriteLocationsToJson() const
 {
     return favoriteLocationsStorage_.toJson();

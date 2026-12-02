@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <QMutex>
 #include <QObject>
 #include "types/enums.h"
@@ -12,6 +13,9 @@ public:
     explicit WiFiDirectManager(QObject *parent);
     virtual ~WiFiDirectManager();
 
+    // False if this PC has no "Microsoft Wi-Fi Direct Virtual Adapter". Some Wi-Fi drivers (e.g. Qualcomm FastConnect
+    // 7800) provide the hotspot as an extra interface of the Wi-Fi adapter instead, which ICS cannot share to.
+    // Evaluated once; a Wi-Fi adapter added later is picked up after an app restart.
     bool isSupported();
 
     bool start(const QString &ssid, const QString &password);
@@ -33,6 +37,7 @@ private:
     // Keep references to all connected peers
     std::vector<winrt::Windows::Devices::WiFiDirect::WiFiDirectDevice> connectedDevices_;
     QMutex mutex_;
+    std::optional<bool> isSupported_;
 
     // Used to un-register for events
     winrt::event_token connectionRequestedToken_;

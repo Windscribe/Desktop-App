@@ -1677,7 +1677,7 @@ If the problem persists after a restart, please send a debug log and open a supp
     </message>
     <message>
         <source>This is an experimental feature that attempts to combat traffic correlation attacks on adversarial networks. When enabled, the app will generate random activity over the tunnel, and upload and download random data at chosen intervals.</source>
-        <translation>監視されたネットワークにおけるトラフィック相関攻撃への対抗を目的とした実験的機能です。有効にすると、選択した間隔ごとにVPNトンネル上でランダムな通信（アップロードおよびダウンロード）を発生させます。</translation>
+        <translation>敵対的なネットワークにおけるトラフィック相関攻撃への対抗を目的とした実験的機能です。有効にすると、選択した間隔ごとにVPNトンネル上でランダムな通信（アップロードおよびダウンロード）を発生させます。</translation>
     </message>
     <message>
         <source>Fake Traffic Volume</source>
@@ -1919,7 +1919,7 @@ If the problem persists after a restart, please send a debug log and open a supp
     </message>
     <message>
         <source>Sent, thanks!</source>
-        <translation>送信しました！</translation>
+        <translation>送信しました。ありがとうございます！</translation>
     </message>
     <message>
         <source>Failed!</source>
@@ -1938,7 +1938,7 @@ If the problem persists after a restart, please send a debug log and open a supp
     </message>
     <message>
         <source>Choose between the classic GUI or the &quot;earless&quot; alternative GUI.</source>
-        <translation>クラシックGUI、またはフラット（「耳なし」）な代替GUIを選択します。</translation>
+        <translation>クラシックGUI、または「耳なし」の代替GUIを選択します。</translation>
     </message>
     <message>
         <source>App Skin</source>
@@ -2820,7 +2820,7 @@ If the reinstall does not help, please contact Windscribe support for assistance
     </message>
     <message>
         <source>One or more files in the Windscribe application bundle have been suspiciously modified. Please re-install Windscribe.</source>
-        <translation>Windscribeアプリケーションパッケージ内のファイルが改変された可能性があります。Windscribeを再インストールしてください。</translation>
+        <translation>Windscribeアプリケーションパッケージ内のファイルが不審に改変されています。Windscribeを再インストールしてください。</translation>
     </message>
     <message>
         <source>White</source>
@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>このHydraプロファイルは旧バージョン向けでサーバーが1つしか指定されていません。新しいプロファイルを入手してください。</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>サポートされていないHydraプロファイルのバージョンです。このアプリはバージョン2に対応しています。</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>サポートされていない hydra プロファイルのバージョンです。このアプリはバージョン 2 と 3 を読み込みます。</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>無効なHydraプロファイル：allはtrueまたはfalseである必要があります。</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 は配列である必要があります</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>無効な hydra プロファイル：フロントも静的 IP アドレスもありません。</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>無効なHydraプロファイル：fronts（フロント）がありません。</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>無効なHydraプロファイル：フロント%1：エントリ%2が重複しています。</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>無効な hydra プロファイル：静的 IP アドレス %1：%2。</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 が重複しています</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1（%2経由）</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1（%2経由、サーバーリストにありません）</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1（お使いの静的 IP アドレスにありません）</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

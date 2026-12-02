@@ -1,19 +1,17 @@
 #include "delete_user_data.h"
 
 #include <Windows.h>
-#include <KnownFolders.h>
 #include <netfw.h>
-#include <ShlObj.h>
 #include <wrl/client.h>
 
 #include <string>
 #include <vector>
 #include <spdlog/spdlog.h>
 
-#include "remove_directory.h"
 #include "../utils/applicationinfo.h"
 #include "../utils/interactive_user.h"
 #include "../utils/path.h"
+#include "../utils/user_app_data.h"
 
 #include "ws_branding.h"
 #include "wsscopeguard.h"
@@ -26,7 +24,7 @@ namespace DeleteUserData
 namespace {
 
 const std::wstring kOrgKey = L"Software\\" WS_SETTINGS_ORG_W;
-const std::wstring kAppKey = kOrgKey + L"\\" WS_SETTINGS_APP_W;
+const std::wstring kAppKey = ApplicationInfo::appRegistryKey();
 const wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const wchar_t kStartupApprovedRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
 // The app's multiple-account (abuse) detection record: the username, user ID and date of a free
@@ -104,56 +102,6 @@ bool deleteUserRegistryData(HKEY root, const wchar_t *hiveName)
     return ok;
 }
 
-bool exists(const std::wstring &path)
-{
-    if (::GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) {
-        return true;
-    }
-    const DWORD err = ::GetLastError();
-    return err != ERROR_FILE_NOT_FOUND && err != ERROR_PATH_NOT_FOUND;
-}
-
-// Must run while impersonating the user who owns token, with COM initialized (see run()).
-bool deleteUserFiles(HANDLE token)
-{
-    PWSTR folder = nullptr;
-    const HRESULT hr = ::SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_DONT_VERIFY, token, &folder);
-    if (FAILED(hr)) {
-        ::CoTaskMemFree(folder);
-        spdlog::error(L"Failed to locate the user's local app data folder ({:#x})", static_cast<unsigned long>(hr));
-        return false;
-    }
-    const std::wstring localAppData(folder);
-    ::CoTaskMemFree(folder);
-
-    bool ok = true;
-
-    // Qt's AppLocalDataLocation: logs, custom configs, ctrld data, crash dumps, update downloads.
-    const std::wstring orgDir = Path::append(localAppData, WS_SETTINGS_ORG_W);
-    const std::wstring appDir = Path::append(orgDir, WS_SETTINGS_APP_W);
-    if (exists(appDir)) {
-        spdlog::info(L"Deleting {}", appDir);
-        if (!RemoveDir::DelTree(appDir, true, true, true, false)) {
-            spdlog::error(L"Failed to fully delete {} ({})", appDir, ::GetLastError());
-            ok = false;
-        }
-    }
-    // Succeeds only if empty: other products from the same vendor may keep data here.
-    ::RemoveDirectoryW(orgDir.c_str());
-
-    // Earlier versions kept the advanced parameters file directly in %LOCALAPPDATA%.
-    const std::wstring legacyExtraConfig = Path::append(localAppData, WS_EXTRA_CONFIG_NAME_W);
-    if (!::DeleteFileW(legacyExtraConfig.c_str())) {
-        const DWORD err = ::GetLastError();
-        if (err != ERROR_FILE_NOT_FOUND && err != ERROR_PATH_NOT_FOUND) {
-            spdlog::error(L"Failed to delete {} ({})", legacyExtraConfig, err);
-            ok = false;
-        }
-    }
-
-    return ok;
-}
-
 bool deleteInteractiveUserData(const wsl::InteractiveUser &user)
 {
     wsl::ScopedImpersonation impersonation(user.token());
@@ -176,7 +124,7 @@ bool deleteInteractiveUserData(const wsl::InteractiveUser &user)
         ok = false;
     }
 
-    ok = deleteUserFiles(user.token()) && ok;
+    ok = wsl::deleteUserAppFiles(user.token(), true) && ok;
     return ok;
 }
 

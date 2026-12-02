@@ -1,3 +1,21 @@
+2.26.6 (01/12/2026)
+All:
+   * Improved French translations from GitHub user `samohtoiab`. #2131
+   * Improved Italian translations from GitHub user `4c30`. #2131
+   * Improved Japanese translations from GitHub user `Lark8037`. #2131
+   * Improved Turkish translations from GitHub user `Aiakos232`. #2131
+   * Updated Qt to 6.12.1. #2105
+Windows:
+   * Improved Secure Hotspot feature to warn the user if their Wi-Fi driver does not support the feature. #2129
+
+
+2.26.5 (26/11/2026)
+All:
+   * Improved Hydra feature to support connecting to static IPs through a hydra profile. #2128
+Windows:
+   * Improved factory reset feature in the installer. #2126
+
+
 2.26.4 (24/11/2026)
 All:
    * Fixed the Allow LAN Traffic setting, and other non-default settings, being silently turned off after upgrading to 2.26.3, while the app still showed them as on. #2122

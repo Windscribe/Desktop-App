@@ -16,7 +16,7 @@ std::wstring uninstaller();
 std::wstring updateUrl();
 std::wstring version();
 
-std::wstring appRegistryKey();
+const wchar_t *appRegistryKey();
 std::wstring installerRegistryKey(bool includeRootKey = true);
 std::wstring uninstallerRegistryKey(bool includeRootKey = true);
 

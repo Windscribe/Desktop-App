@@ -645,6 +645,10 @@ Si vous perdez le hash de votre compte, il sera perdu à jamais et le support ne
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Windscribe could not update your hosts file, which IKEv2 requires. Another program, such as antivirus or endpoint security software, may be blocking changes to it. Please try again, or use a different connection mode.</source>
+        <translation>Windscribe n’a pas pu mettre à jour votre fichier hosts, nécessaire à IKEv2. Un autre programme, tel qu’un antivirus ou un logiciel de sécurité des points de terminaison, bloque peut-être les modifications de ce fichier. Veuillez réessayer ou utiliser un autre mode de connexion.</translation>
+    </message>
+    <message>
         <source>Split Tunneling Stopped</source>
         <translation>Split tunneling arrêté</translation>
     </message>
@@ -691,10 +695,6 @@ Si vous perdez le hash de votre compte, il sera perdu à jamais et le support ne
     <message>
         <source>Could not run updater (Error %1).  Please contact support</source>
         <translation>Impossible d&apos;exécuter le programme de mise à jour (erreur %1). Veuillez contacter le support</translation>
-    </message>
-    <message>
-        <source>Read-Only File</source>
-        <translation>Fichier en lecture seule</translation>
     </message>
     <message>
         <source>The custom configuration could not be loaded.  Please check that it’s correct or contact support.</source>
@@ -923,10 +923,6 @@ Rétablissement en cours...</translation>
     <message>
         <source>Select an application</source>
         <translation>Sélectionner une application</translation>
-    </message>
-    <message>
-        <source>Your hosts file is read-only. IKEv2 connectivity requires for it to be writable. Fix the issue automatically?</source>
-        <translation>Votre fichier hosts est en lecture seule. La connexion IKEv2 nécessite qu&apos;il soit modifiable. Corriger le problème automatiquement ?</translation>
     </message>
     <message>
         <source>WireGuard adapter setup failed. Please wait one minute and try the connection again. If adapter setup fails again, please try restarting your computer.
@@ -1456,7 +1452,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>Upstream 1</source>
-        <translation>DNS primaire</translation>
+        <translation>Serveur amont 1</translation>
     </message>
     <message>
         <source>IP/DNS-over-HTTPS/TLS</source>
@@ -1464,7 +1460,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>Upstream 2</source>
-        <translation>DNS secondaire</translation>
+        <translation>Serveur amont 2</translation>
     </message>
     <message>
         <source>Split DNS</source>
@@ -1603,7 +1599,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>The firewall is in an Always On mode. Allowing LAN traffic can leak your DNS and other traffic to your local network while you are disconnected. Are you sure you want to enable it?</source>
-        <translation>Le pare-feu est en mode « Toujours actif ». Autoriser le trafic LAN peut faire fuiter vos requêtes DNS sur votre réseau local hors connexion. Voulez-vous vraiment l&apos;activer ?</translation>
+        <translation>Le pare-feu est en mode « Toujours actif ». Autoriser le trafic LAN peut faire fuiter vos requêtes DNS et d&apos;autres données vers votre réseau local hors connexion. Voulez-vous vraiment l&apos;activer ?</translation>
     </message>
     <message>
         <source>Settings Conflict</source>
@@ -1635,7 +1631,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>In this firewall mode, the Windscribe API will not be available while disconnected, this could have unintended consequences. Use at own risk.</source>
-        <translation>Dans ce mode pare-feu, l&apos;API Windscribe sera indisponible hors connexion, ce qui peut causer des comportements inattendus. À utiliser avec précaution.</translation>
+        <translation>Dans ce mode pare-feu, l&apos;API Windscribe sera indisponible hors connexion, ce qui peut causer des comportements inattendus. À utiliser à vos risques et périls.</translation>
     </message>
     <message>
         <source>Control the mode of behaviour of the Windscribe firewall. Always On modes disable Allow LAN Traffic to prevent DNS leaks.</source>
@@ -1681,7 +1677,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>This is an experimental feature that attempts to combat traffic correlation attacks on adversarial networks. When enabled, the app will generate random activity over the tunnel, and upload and download random data at chosen intervals.</source>
-        <translation>Fonction expérimentale pour contrer les attaques par corrélation de trafic sur les réseaux hostiles. L&apos;application génère un trafic aléatoire dans le tunnel et échange des données fictives à intervalles réguliers.</translation>
+        <translation>Il s’agit d’une fonctionnalité expérimentale qui tente de lutter contre les attaques de corrélation de trafic sur les réseaux adverses. Lorsqu’elle est activée, l’application génère une activité aléatoire sur le tunnel, et télécharge et télécharge des données aléatoires à des intervalles choisis.</translation>
     </message>
     <message>
         <source>Fake Traffic Volume</source>
@@ -1754,7 +1750,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>Get 10GB/Month of data and gain the ability to reset your password.</source>
-        <translation>Profitez de 10 Go/mois gratuits et de la possibilité de réinitialiser votre mot de passe.</translation>
+        <translation>Obtenez 10 Go/mois de données et la possibilité de réinitialiser votre mot de passe.</translation>
     </message>
     <message>
         <source>Please confirm your email</source>
@@ -1816,7 +1812,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>Hide from Dock</source>
-        <translation>Masquer dans le Dock</translation>
+        <translation>Masquer du Dock</translation>
     </message>
     <message>
         <source>Pin Windscribe near the system tray or menu bar.</source>
@@ -1982,7 +1978,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>Tray Icon Colour</source>
-        <translation>Couleur de l&apos;icône barre d&apos;état</translation>
+        <translation>Couleur de l&apos;icône de la barre d&apos;état</translation>
     </message>
 </context>
 <context>
@@ -2020,7 +2016,7 @@ Si le problème persiste, envoyez un journal de débogage, ouvrez un ticket d&ap
     </message>
     <message>
         <source>Auto-Secure Networks</source>
-        <translation>Sécuriser auto les réseaux</translation>
+        <translation>Sécuriser automatiquement les réseaux</translation>
     </message>
     <message>
         <source>No Network Detected</source>
@@ -2050,7 +2046,7 @@ Connectez-vous d&apos;abord à un réseau</translation>
     </message>
     <message>
         <source>New networks are automatically &quot;Secured&quot;. If you tag a network as &quot;Unsecured&quot;, Windscribe will disconnect when the device joins it. Setting a network as &quot;Unsecured&quot; is NOT recommended.</source>
-        <translation>Les nouveaux réseaux sont automatiquement marqués « Sécurisé ». Si vous marquez un réseau comme « Non sécurisé », Windscribe se déconnectera en le rejoignant. Ceci n&apos;est PAS recommandé.</translation>
+        <translation>Les nouveaux réseaux sont automatiquement marqués « Sécurisé ». Si vous marquez un réseau comme « Non sécurisé », Windscribe se déconnectera lorsque l&apos;appareil le rejoindra. Ceci n&apos;est PAS recommandé.</translation>
     </message>
 </context>
 <context>
@@ -2524,11 +2520,11 @@ Si le problème persiste, contactez le support Windscribe.</translation>
     </message>
     <message>
         <source>When enabled, selected apps, IPs, and hostnames will not go through Windscribe when connected.</source>
-        <translation>Lorsque activé, les applications, IP et noms d&apos;hôte sélectionnés ne passeront pas par Windscribe.</translation>
+        <translation>Lorsque activé, les applications, IP et noms d&apos;hôte sélectionnés ne passeront pas par Windscribe lorsque vous êtes connecté.</translation>
     </message>
     <message>
         <source>When enabled, only selected apps, IPs, and hostnames will go through Windscribe when connected.</source>
-        <translation>Lorsque activé, seuls les applications, IP et noms d&apos;hôte sélectionnés passeront par Windscribe.</translation>
+        <translation>Lorsque activé, seuls les applications, IP et noms d&apos;hôte sélectionnés passeront par Windscribe lorsque vous êtes connecté.</translation>
     </message>
 </context>
 <context>
@@ -2565,7 +2561,7 @@ Si le problème persiste, contactez le support Windscribe.</translation>
     <name>ProtocolWindow::ProtocolPromptItem</name>
     <message>
         <source>Cutting-edge protocol.</source>
-        <translation>Protocole moderne et ultra-rapide.</translation>
+        <translation>Protocole de pointe.</translation>
     </message>
     <message>
         <source>An IPsec based tunneling protocol.</source>
@@ -2577,7 +2573,7 @@ Si le problème persiste, contactez le support Windscribe.</translation>
     </message>
     <message>
         <source>Use it if OpenVPN UDP fails.</source>
-        <translation>À utiliser si OpenVPN UDP est bloqué.</translation>
+        <translation>À utiliser si OpenVPN UDP échoue.</translation>
     </message>
     <message>
         <source>Disguises traffic as HTTPS with TLS.</source>
@@ -2800,7 +2796,7 @@ Si le problème persiste, contactez le support Windscribe.</translation>
     </message>
     <message>
         <source>Your original account %1 has expired. Creating multiple accounts to bypass free tier limitations is prohibited. Please login into the original account and wait until the bandwidth is reset. You can also upgrade to Pro.</source>
-        <translation>Votre compte d&apos;origine (%1) a expiré. Créer plusieurs comptes pour contourner les quotas gratuits est interdit. Connectez-vous à votre compte initial ou passez à Pro pour continuer.</translation>
+        <translation>Votre compte d&apos;origine (%1) a expiré. Créer plusieurs comptes pour contourner les quotas gratuits est interdit. Connectez-vous à votre compte initial et attendez la réinitialisation de votre quota, ou passez à Pro.</translation>
     </message>
     <message>
         <source>Your account is disabled for abuse.</source>
@@ -2951,8 +2947,8 @@ Si le problème persiste, contactez le support Windscribe.</translation>
         <translation>Ce profil hydra provient d&apos;une ancienne version de hydra et désigne un seul serveur ; demandez-en un nouveau.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Version de profil hydra non prise en charge ; cette application lit la version 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Version de profil hydra non prise en charge&#xa0;; cette application lit les versions 2 et 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2967,6 +2963,14 @@ Si le problème persiste, contactez le support Windscribe.</translation>
         <translation>Profil hydra non valide : all doit être true ou false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 doit être un tableau</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Profil hydra non valide&#xa0;: il ne contient aucun front ni aucune adresse IP statique.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Profil hydra non valide : il ne contient aucun front.</translation>
     </message>
@@ -2979,12 +2983,24 @@ Si le problème persiste, contactez le support Windscribe.</translation>
         <translation>Profil hydra non valide : front %1 : l&apos;entrée %2 apparaît deux fois.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Profil hydra non valide&#xa0;: adresse IP statique %1&#xa0;: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 apparaît deux fois</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 via %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 via %2 (absent de la liste des serveurs)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (ne figure pas parmi vos adresses IP statiques)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>
@@ -3109,7 +3125,7 @@ Si le problème persiste, contactez le support Windscribe.</translation>
     <name>UpdateWindowItem</name>
     <message>
         <source>Updating </source>
-        <translation>Mise à jour de </translation>
+        <translation>Mise à jour </translation>
     </message>
     <message>
         <source>Your update is in progress, hang in there...</source>
@@ -3202,7 +3218,7 @@ Si le problème persiste, contactez le support Windscribe.</translation>
     </message>
     <message>
         <source>Don&apos;t leave your front door open. Upgrade or wait until next month to get your monthly data allowance back.</source>
-        <translation>Ne laissez pas votre porte grande ouverte. Passez à Pro ou attendez le mois prochain pour renouveler votre forfait mensuel.</translation>
+        <translation>Ne laissez pas votre porte grande ouverte. Passez à Pro ou attendez le mois prochain pour récupérer votre quota mensuel de données.</translation>
     </message>
     <message>
         <source>Get more data</source>

@@ -1938,7 +1938,7 @@ Se il problema persiste dopo un riavvio, inviare un registro di debug e aprire u
     </message>
     <message>
         <source>Choose between the classic GUI or the &quot;earless&quot; alternative GUI.</source>
-        <translation>Scegli tra l&quot;interfaccia grafica classica o quella alternativa &quot;senza orecchie&quot;.</translation>
+        <translation>Scegli tra l&apos;interfaccia grafica classica o quella alternativa &quot;senza orecchie&quot;.</translation>
     </message>
     <message>
         <source>App Skin</source>
@@ -2756,11 +2756,11 @@ Se la reinstallazione non risolve il problema, contattare il supporto Windscribe
     </message>
     <message>
         <source>Invalid &quot;Address&quot; value: %1</source>
-        <translation>Valore &quot;Address&quot; invalido: %1</translation>
+        <translation>Valore &quot;Address&quot; non valido: %1</translation>
     </message>
     <message>
         <source>Invalid &quot;AllowedIPs&quot; value: %1</source>
-        <translation>Valore &quot;AllowedIPs&quot; invalido: %1</translation>
+        <translation>Valore &quot;AllowedIPs&quot; non valido: %1</translation>
     </message>
     <message>
         <source>Invalid &quot;DNS&quot; value: %1</source>
@@ -2772,7 +2772,7 @@ Se la reinstallazione non risolve il problema, contattare il supporto Windscribe
     </message>
     <message>
         <source>Invalid AmneziaWG header parameter</source>
-        <translation>Parametro header AmneziaWG invalido</translation>
+        <translation>Parametro header AmneziaWG non valido</translation>
     </message>
     <message>
         <source>AmneziaWG init parameter too large</source>
@@ -2784,11 +2784,11 @@ Se la reinstallazione non risolve il problema, contattare il supporto Windscribe
     </message>
     <message>
         <source>Invalid AmneziaWG parameter: %1</source>
-        <translation>Parametro AmneziaWG invalido: %1</translation>
+        <translation>Parametro AmneziaWG non valido: %1</translation>
     </message>
     <message>
         <source>Invalid &quot;PersistentKeepalive&quot; value</source>
-        <translation>Valore &quot;PersistentKeepalive&quot; invalido</translation>
+        <translation>Valore &quot;PersistentKeepalive&quot; non valido</translation>
     </message>
     <message>
         <source>Static IPs</source>
@@ -2947,8 +2947,8 @@ Se la reinstallazione non risolve il problema, contattare il supporto Windscribe
         <translation>Questo profilo hydra proviene da una versione precedente di hydra e indica un solo server; richiedine uno nuovo.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Versione del profilo hydra non supportata; questa app legge la versione 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Versione del profilo hydra non supportata; questa app legge le versioni 2 e 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Se la reinstallazione non risolve il problema, contattare il supporto Windscribe
         <translation>Profilo hydra non valido: all deve essere true o false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 deve essere un array</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Profilo hydra non valido: non contiene alcun front né IP statici.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Profilo hydra non valido: non contiene alcun front.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Se la reinstallazione non risolve il problema, contattare il supporto Windscribe
         <translation>Profilo hydra non valido: front %1: la voce %2 è presente due volte.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Profilo hydra non valido: IP statico %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 è presente due volte</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 tramite %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 tramite %2 (non presente nell&apos;elenco dei server)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (non presente tra i tuoi IP statici)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

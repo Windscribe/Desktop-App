@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>यह hydra प्रोफ़ाइल hydra के पुराने वर्ज़न की है और इसमें एक ही सर्वर है; नई प्रोफ़ाइल माँगें।</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>असमर्थित hydra प्रोफ़ाइल वर्ज़न; यह ऐप वर्ज़न 2 पढ़ता है।</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>असमर्थित hydra प्रोफ़ाइल संस्करण; यह ऐप संस्करण 2 और 3 पढ़ता है।</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>अमान्य hydra प्रोफ़ाइल: all का मान true या false होना चाहिए।</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 एक सरणी होनी चाहिए</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>अमान्य hydra प्रोफ़ाइल: इसमें कोई फ्रंट या स्थैतिक आईपी नहीं है।</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>अमान्य hydra प्रोफ़ाइल: इसमें कोई फ्रंट नहीं है।</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>अमान्य hydra प्रोफ़ाइल: फ्रंट %1: एंट्री %2 दो बार दी गई है।</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>अमान्य hydra प्रोफ़ाइल: स्थैतिक आईपी %1: %2।</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 दो बार दिया गया है</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1, %2 के ज़रिए</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1, %2 के ज़रिए (सर्वर सूची में नहीं)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (आपके स्थैतिक आईपी में नहीं)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

@@ -2504,7 +2504,10 @@ void Engine::startWifiSharingImpl(const QString &ssid, const QString &password)
 {
     vpnShareController_->stopWifiSharing(); //  need to stop it first
     vpnShareController_->startWifiSharing(ssid, password);
-    emit wifiSharingStateChanged(true, ssid, 0);
+    // Starting can fail synchronously (not supported, Wi-Fi off) after wifiSharingFailed was already emitted, so report
+    // the actual state rather than "on".
+    const bool started = vpnShareController_->isWifiSharingEnabled();
+    emit wifiSharingStateChanged(started, started ? ssid : QString(), 0);
 }
 
 void Engine::stopWifiSharingImpl()

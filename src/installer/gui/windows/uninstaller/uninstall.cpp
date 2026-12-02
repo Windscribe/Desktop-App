@@ -11,12 +11,14 @@
 #include "remove_directory.h"
 #include "resource.h"
 #include "../utils/applicationinfo.h"
+#include "../utils/interactive_user.h"
 #include "../utils/path.h"
 #include "../utils/utils.h"
 
 #include "global_consts.h"
 #include "servicecontrolmanager.h"
 #include "ws_branding.h"
+#include "wsscopeguard.h"
 
 
 // TaskDialogIndirect, used by the confirmation dialog, exists only in Common Controls v6, which
@@ -176,6 +178,35 @@ bool Uninstaller::PerformUninstall(const P_DeleteUninstallDataFilesProc DeleteUn
     return isClean;
 }
 
+static wstring prepareInteractiveUserUninstall()
+{
+    wsl::InteractiveUser user;
+    if (user.open() != ERROR_SUCCESS) {
+        return {};
+    }
+    wsl::ScopedImpersonation impersonation(user.token());
+    if (!impersonation.isActive()) {
+        return {};
+    }
+
+    HKEY userHive = nullptr;
+    if (::RegOpenCurrentUser(KEY_READ | KEY_WRITE, &userHive) != ERROR_SUCCESS) {
+        return {};
+    }
+    const auto closeHive = wsl::wsScopeGuard([userHive] { ::RegCloseKey(userHive); });
+
+    // Explicit uninstall discards any unused auto-login credentials from this same profile.
+    const auto appKey = ApplicationInfo::appRegistryKey();
+    Registry::regDeleteProperty(userHive, appKey, L"username");
+    Registry::regDeleteProperty(userHive, appKey, L"password");
+
+    wstring userId;
+    if (!Registry::RegQueryStringValue(userHive, appKey, L"userId", userId)) {
+        return {};
+    }
+    return userId;
+}
+
 bool Uninstaller::RunSecondPhase()
 {
     spdlog::info(L"Original Uninstall EXE: {}", UninstExeFile);
@@ -202,10 +233,6 @@ bool Uninstaller::RunSecondPhase()
     wstring path_for_installation = Path::extractDir(UninstExeFile);
 
     spdlog::info(L"Running uninstall second phase with path: {}", path_for_installation);
-
-    // Clear any existing auto-login entries.
-    Registry::regDeleteProperty(HKEY_CURRENT_USER, L"Software\\Windscribe\\Windscribe2", L"username");
-    Registry::regDeleteProperty(HKEY_CURRENT_USER, L"Software\\Windscribe\\Windscribe2", L"password");
 
     // A silent uninstall is normally the installer upgrading the app, which keeps the firewall
     // state across the upgrade.  With /DELETEALLDATA it is a full removal.
@@ -238,9 +265,9 @@ bool Uninstaller::RunSecondPhase()
     spdlog::info(L"perform uninstall");
     const bool uninstalledCleanly = PerformUninstall(&DeleteUninstallDataFiles, path_for_installation);
 
-    // open uninstall screen in browser
-    wstring userId;
-    Registry::RegQueryStringValue(HKEY_CURRENT_USER, L"Software\\Windscribe\\Windscribe2\\", L"userId", userId);
+    // Silent upgrades use the uninstaller internally. Suppress the survey without touching the
+    // user's settings so upgrades can keep the ID for a later uninstall.
+    const wstring userId = (!isSilent_ || deleteAllData_) ? prepareInteractiveUserUninstall() : wstring();
 
     // Validate userId to block a value containing a double-quote or whitespace from breaking out of the quoted
     // argument and injecting additional tokens that explorer would treat as further items to launch.

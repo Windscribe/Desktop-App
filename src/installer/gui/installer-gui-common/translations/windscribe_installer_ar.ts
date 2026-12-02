@@ -159,8 +159,8 @@
         <translation>خيارات تثبيت Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
-        <translation>يقبل مثبت Windscribe معلمات commmand-line الاختيارية التالية: </translation>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
+        <translation>يقبل مثبت Windscribe معلمات command-line الاختيارية التالية: </translation>
     </message>
     <message>
         <source>Show this information.</source>

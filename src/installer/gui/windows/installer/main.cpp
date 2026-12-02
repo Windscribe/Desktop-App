@@ -314,7 +314,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmd
     {
         WSMessageBox(QObject::tr("Windscribe Install Options"),
                      QString("%1\n\n-help\n%2\n\n-no-auto-start\n%3\n\n-silent\n%4\n\n-factory-reset\n%5\n\n-dir \"C:\\dirname\"\n%6\n\n-username \"my username\"\n%7\n\n-password \"my password\"\n%8")
-                         .arg(QObject::tr("The Windscribe installer accepts the following optional commmand-line parameters: "))
+                         .arg(QObject::tr("The Windscribe installer accepts the following optional command-line parameters: "))
                          .arg(QObject::tr("Show this information."))
                          .arg(QObject::tr("Do not launch the application after installation."))
                          .arg(QObject::tr("Instructs the installer to hide its user interface."))

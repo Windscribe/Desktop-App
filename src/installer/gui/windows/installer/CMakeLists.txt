@@ -25,11 +25,13 @@ set(SOURCES
     ../../../../client/client-common/utils/executable_signature/executable_signature.cpp
     ../../../../client/client-common/utils/executable_signature/executable_signature_win.cpp
     ../utils/applicationinfo.cpp
+    ../utils/interactive_user.cpp
     ../utils/path.cpp
     ../utils/utils.cpp
     ../utils/windscribepathcheck.cpp
     ../utils/payloadextractor.cpp
     ../utils/persistent_log.cpp
+    ../utils/user_app_data.cpp
     installer/installer.cpp
     installer/installer_shim.cpp
     installer/installer_utils.cpp
@@ -86,6 +88,7 @@ target_link_libraries(installer
     Fwpuclnt
     Ws2_32
     Crypt32
+    ntdll
     wintrust
     LibArchive::LibArchive
     # libarchive calls BCrypt on Windows, but the vcpkg port does not add bcrypt to LibArchive::LibArchive for static builds

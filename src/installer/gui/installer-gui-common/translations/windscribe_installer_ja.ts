@@ -46,11 +46,11 @@
     </message>
     <message>
         <source>The Windows Base Filtering Engine service is not running and could not be started. This core Windows service must be running to install Windscribe. Third-party security/firewall software is most often the cause of this issue.</source>
-        <translation>Windows Base Filtering Engineサービスが実行されておらず、開始できませんでした。Windscribeをインストールするには、この重要なWindowsサービスが実行されている必要があります。この問題は、サードパーティ製のセキュリティソフトやファイアウォールが原因であることがほとんどです。</translation>
+        <translation>Windows Base Filtering Engineサービスが実行されておらず、開始できませんでした。Windscribeをインストールするには、この重要なWindowsサービスが実行されている必要があります。この問題は、サードパーティ製のセキュリティソフトやファイアウォールが原因であることが最も多いです。</translation>
     </message>
     <message>
         <source>Windscribe is unable to connect to the Windows Base Filtering Engine service. Connecting to this core Windows service is required to install Windscribe. Third-party security/firewall software is most often the cause of this issue.</source>
-        <translation>WindscribeがWindows Base Filtering Engineサービスに接続できません。Windscribeをインストールするには、この重要なWindowsサービスへの接続が必要です。この問題は、サードパーティ製のセキュリティソフトやファイアウォールが原因であることがほとんどです。</translation>
+        <translation>WindscribeがWindows Base Filtering Engineサービスに接続できません。Windscribeをインストールするには、この重要なWindowsサービスへの接続が必要です。この問題は、サードパーティ製のセキュリティソフトやファイアウォールが原因であることが最も多いです。</translation>
     </message>
     <message>
         <source>Windscribe is unable to install its helper service. Please manually uninstall Windscribe and try again. If this issue persists, please contact our Technical Support.</source>
@@ -159,7 +159,7 @@
         <translation>Windscribeインストールオプション</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Windscribeインストーラーでは、以下のコマンドラインパラメータをオプションとして指定できます：</translation>
     </message>
     <message>

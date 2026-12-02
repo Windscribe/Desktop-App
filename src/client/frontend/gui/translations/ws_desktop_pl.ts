@@ -2947,8 +2947,8 @@ Jeśli ponowna instalacja nie pomoże, skontaktuj się z pomocą techniczną Win
         <translation>Ten profil hydra pochodzi ze starszej wersji hydra i wskazuje jeden serwer; poproś o nowy.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Nieobsługiwana wersja profilu hydra; ta aplikacja odczytuje wersję 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Nieobsługiwana wersja profilu hydra; ta aplikacja odczytuje wersje 2 i 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ Jeśli ponowna instalacja nie pomoże, skontaktuj się z pomocą techniczną Win
         <translation>Nieprawidłowy profil hydra: all musi mieć wartość true lub false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 musi być tablicą</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Nieprawidłowy profil hydra: brak frontów i statycznych adresów IP.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Nieprawidłowy profil hydra: brak frontów.</translation>
     </message>
@@ -2975,12 +2983,24 @@ Jeśli ponowna instalacja nie pomoże, skontaktuj się z pomocą techniczną Win
         <translation>Nieprawidłowy profil hydra: front %1: wpis %2 występuje dwukrotnie.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Nieprawidłowy profil hydra: statyczny adres IP %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 występuje dwukrotnie</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 przez %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 przez %2 (brak na liście serwerów)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (brak wśród Twoich statycznych adresów IP)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

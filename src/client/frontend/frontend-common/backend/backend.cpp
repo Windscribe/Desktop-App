@@ -219,11 +219,21 @@ void Backend::reconnectIfHydraFrontChanged(const std::optional<HydraProfile> &be
     if (currentConnectState() != CONNECT_STATE_CONNECTED || !lid.isValid()) {
         return;
     }
-    const int datacenterId = locationsModelManager_->datacenterIdForLocation(lid);
-    const HydraProfile::Front *was = before ? before->frontForDatacenter(datacenterId) : nullptr;
-    const HydraProfile::Front *now = after ? after->frontForDatacenter(datacenterId) : nullptr;
-    if ((!was && !now) || (was && now && was->endpoint() == now->endpoint() && was->datacenter == now->datacenter)) {
-        return;
+    if (lid.isStaticIpsLocation()) {
+        // Matched by the static IP's WireGuard server address, as the connection is.
+        const QString server = locationsModelManager_->staticIpServerForLocation(lid);
+        const HydraProfile::StaticIp *was = before ? before->staticIpForServer(server) : nullptr;
+        const HydraProfile::StaticIp *now = after ? after->staticIpForServer(server) : nullptr;
+        if ((!was && !now) || (was && now && was->endpoint() == now->endpoint())) {
+            return;
+        }
+    } else {
+        const int datacenterId = locationsModelManager_->datacenterIdForLocation(lid);
+        const HydraProfile::Front *was = before ? before->frontForDatacenter(datacenterId) : nullptr;
+        const HydraProfile::Front *now = after ? after->frontForDatacenter(datacenterId) : nullptr;
+        if ((!was && !now) || (was && now && was->endpoint() == now->endpoint() && was->datacenter == now->datacenter)) {
+            return;
+        }
     }
     qCInfo(LOG_BASIC) << "The hydra profile changed the connected location's route; reconnecting";
     sendConnect(lid);

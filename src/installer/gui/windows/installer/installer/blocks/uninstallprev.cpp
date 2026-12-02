@@ -5,14 +5,18 @@
 
 #include <chrono>
 #include <filesystem>
-#include <shlobj_core.h>
+#include <string_view>
+#include <vector>
 #include <windows.h>
 #include <spdlog/spdlog.h>
 
 #include "../../../utils/applicationinfo.h"
+#include "../../../utils/interactive_user.h"
 #include "../../../utils/path.h"
 #include "../../../utils/payloadextractor.h"
+#include "../../../utils/uninstall_resources.h"
 #include "../../../utils/utils.h"
+#include "../../../utils/user_app_data.h"
 #include "../../../utils/wide_string.h"
 #include "../installer_utils.h"
 #include "executable_signature/executable_signature.h"
@@ -22,8 +26,126 @@
 #include "servicecontrolmanager.h"
 #include "uninstall_info.h"
 #include "win32handle.h"
+#include "wsscopeguard.h"
 
 using namespace std;
+
+namespace {
+
+bool suppressesSilentUninstallSurvey(const wstring &uninstaller)
+{
+    // Use a capability resource because development builds can share a release's version number.
+    const HMODULE module = ::LoadLibraryExW(uninstaller.c_str(), nullptr, LOAD_LIBRARY_AS_DATAFILE);
+    if (!module) {
+        return false;
+    }
+    const bool supported = ::FindResourceW(module, MAKEINTRESOURCEW(IDR_WS_SUPPRESSES_SILENT_UNINSTALL_SURVEY),
+                                           RT_RCDATA) != nullptr;
+    ::FreeLibrary(module);
+    return supported;
+}
+
+LSTATUS openLegacySurveySettings(HKEY &key)
+{
+    // This is the hive the old uninstaller reads. Open each component separately to keep the
+    // elevated compatibility write from following registry links in the profile.
+    wstring_view path(ApplicationInfo::appRegistryKey());
+    HKEY parent = HKEY_CURRENT_USER;
+    for (;;) {
+        const auto separator = path.find(L'\\');
+        const bool last = separator == wstring_view::npos;
+        const wstring component(path.substr(0, separator));
+        HKEY next = nullptr;
+        const LSTATUS status = ::RegOpenKeyExW(parent, component.c_str(), REG_OPTION_OPEN_LINK,
+                                               last ? KEY_QUERY_VALUE | KEY_SET_VALUE : KEY_READ, &next);
+        if (parent != HKEY_CURRENT_USER) {
+            ::RegCloseKey(parent);
+        }
+        if (status != ERROR_SUCCESS || last) {
+            key = next;
+            return status;
+        }
+        parent = next;
+        path.remove_prefix(separator + 1);
+    }
+}
+
+class ScopedLegacySurveySuppression
+{
+public:
+    explicit ScopedLegacySurveySuppression(const wstring &uninstaller)
+    {
+        if (suppressesSilentUninstallSurvey(uninstaller)) {
+            return;
+        }
+        LSTATUS status = openLegacySurveySettings(key_);
+        if (status == ERROR_FILE_NOT_FOUND) {
+            return;
+        }
+        if (status != ERROR_SUCCESS) {
+            spdlog::warn(L"Could not open legacy uninstall survey settings ({})", status);
+            return;
+        }
+
+        status = ::RegQueryValueExW(key_, L"userId", nullptr, &originalType_, nullptr, &originalSize_);
+        if (status != ERROR_SUCCESS || !hasStringValue()) {
+            return;
+        }
+        originalValue_.resize(originalSize_ / sizeof(wchar_t));
+        status = ::RegQueryValueExW(key_, L"userId", nullptr, &originalType_,
+                                    reinterpret_cast<BYTE *>(originalValue_.data()), &originalSize_);
+        if (status != ERROR_SUCCESS || !hasStringValue() || originalValue_.front() == L'\0') {
+            return;
+        }
+        constexpr wchar_t blank = L'\0';
+        status = ::RegSetValueExW(key_, L"userId", 0, REG_SZ, reinterpret_cast<const BYTE *>(&blank), sizeof(blank));
+        if (status != ERROR_SUCCESS) {
+            spdlog::warn(L"Could not suppress the legacy uninstall survey ({})", status);
+            return;
+        }
+        blanked_ = true;
+    }
+
+    ~ScopedLegacySurveySuppression()
+    {
+        if (blanked_) {
+            // Restore only the blank we wrote. Preserve a value changed or deleted in the meantime.
+            wchar_t current = L'\0';
+            DWORD currentType = 0;
+            DWORD currentSize = sizeof(current);
+            const LSTATUS status = ::RegQueryValueExW(key_, L"userId", nullptr, &currentType,
+                                                      reinterpret_cast<BYTE *>(&current), &currentSize);
+            if (status == ERROR_SUCCESS && currentType == REG_SZ && currentSize == sizeof(current) && current == L'\0') {
+                const LSTATUS restoreStatus = ::RegSetValueExW(key_, L"userId", 0, originalType_,
+                    reinterpret_cast<const BYTE *>(originalValue_.data()), originalSize_);
+                if (restoreStatus != ERROR_SUCCESS) {
+                    spdlog::warn(L"Could not restore the legacy uninstall survey setting ({})", restoreStatus);
+                }
+            }
+        }
+        if (key_) {
+            ::RegCloseKey(key_);
+        }
+    }
+
+    ScopedLegacySurveySuppression(const ScopedLegacySurveySuppression &) = delete;
+    ScopedLegacySurveySuppression &operator=(const ScopedLegacySurveySuppression &) = delete;
+
+private:
+    bool hasStringValue() const
+    {
+        return (originalType_ == REG_SZ || originalType_ == REG_EXPAND_SZ) &&
+               originalSize_ >= sizeof(wchar_t) && originalSize_ % sizeof(wchar_t) == 0;
+    }
+
+    HKEY key_ = nullptr;
+    DWORD originalType_ = 0;
+    DWORD originalSize_ = 0;
+    vector<wchar_t> originalValue_;
+    bool blanked_ = false;
+};
+
+}
 
 /*
 Enables or disables SeDebugPrivilege for this process, reporting through wasEnabled whether it was
@@ -133,10 +255,6 @@ int UninstallPrev::executeStep()
         state_++;
         return 60;
     } else if (state_ == 2) {
-        if (isFactoryReset_) {
-            doFactoryReset();
-        }
-
         wstring uninstallString = getUninstallString();
         if (!uninstallString.empty()) {
 
@@ -148,22 +266,15 @@ int UninstallPrev::executeStep()
                 spdlog::info(L"Found a previous installation of the application: {}", InstallerUtils::getExecutableVersion(path));
             }
 
-            if (!isFactoryReset_) {
-                QSettings reg(QString::fromStdWString(ApplicationInfo::appRegistryKey()), QSettings::NativeFormat);
-                reg.setValue("userId", "");
-            }
-
             DWORD lastError = 0;
-            if (!uninstallOldVersion(uninstallString, lastError)) {
+            if (uninstallOldVersion(uninstallString, lastError)) {
+                ranUninstaller_ = true;
+            } else if (lastError == ERROR_INVALID_IMAGE_HASH) {
+                // The helper and protocol handlers have already stopped. Install over the default folder.
+                spdlog::warn(L"Continuing install without running the previous uninstaller.");
+            } else {
                 spdlog::error(L"UninstallPrev::executeStep: uninstallOldVersion failed: {}", lastError);
-                // ERROR_INVALID_IMAGE_HASH: the default-location uninstaller failed the Windscribe
-                // signature check.  Do not abort.  stopService() and terminateProtocolHandlers()
-                // have already run, and the later blocks install over the default folder.
-                if (lastError == ERROR_INVALID_IMAGE_HASH) {
-                    spdlog::warn(L"Continuing install without running the previous uninstaller.");
-                    return 100;
-                }
-                if (lastError != 2) { // Any error other than "Not found"
+                if (lastError != ERROR_FILE_NOT_FOUND) {
                     return -wsl::ERROR_OTHER;
                 }
 
@@ -179,11 +290,14 @@ int UninstallPrev::executeStep()
                 spdlog::info(L"UninstallPrev::executeStep: successfully extracted uninstaller, trying again.");
                 return 65;
             }
-            ranUninstaller_ = true;
         } else {
             spdlog::info(L"UninstallPrev did not find a previous install and is skipping the uninstall step.");
         }
 
+        // Older uninstallers can write logs in the user's app data. Reset after they have exited.
+        if (isFactoryReset_) {
+            doFactoryReset();
+        }
         return 100;
     }
     return 100;
@@ -321,6 +435,7 @@ bool UninstallPrev::uninstallOldVersion(const wstring &uninstallString, DWORD &l
 
     DWORD error = 0;
 
+    const ScopedLegacySurveySuppression surveySuppression(sUnInstallString);
     const auto res = Utils::instExec(sUnInstallString, L"/VERYSILENT", INFINITE, SW_HIDE, L"", &error);
     if (!res.has_value() || res.value() == MAXDWORD) {
         lastError = error;
@@ -360,36 +475,60 @@ wstring UninstallPrev::removeQuotes(const wstring &str) const
 
 void UninstallPrev::doFactoryReset() const
 {
-    // Delete preferences
-    QSettings reg(QString::fromStdWString(ApplicationInfo::appRegistryKey()), QSettings::NativeFormat);
-    reg.remove("");
+    wsl::InteractiveUser user;
+    const DWORD userError = user.open();
+    if (userError != ERROR_SUCCESS) {
+        spdlog::warn(L"Skipping factory reset: could not identify the interactive user ({})", userError);
+        return;
+    }
 
-    // Delete logs and other data
-    // NB: Does not delete any files in use, such as the uninstaller log
-    wchar_t* localAppData = nullptr;
+    TOKEN_ELEVATION elevation = {};
+    DWORD elevationSize = sizeof(elevation);
+    if (!::GetTokenInformation(user.token(), TokenElevation, &elevation, sizeof(elevation), &elevationSize)) {
+        spdlog::warn(L"Skipping factory reset: could not check desktop token elevation ({})", ::GetLastError());
+        return;
+    }
+    // With Admin Approval Mode disabled, the installer and desktop can both run with full rights under the same account.
+    if (elevation.TokenIsElevated && !user.isProcessUser()) {
+        spdlog::warn(L"Skipping factory reset: the elevated desktop token belongs to a different account");
+        return;
+    }
 
-    if (SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, NULL, &localAppData) == S_OK) {
-        wstring deletePath(localAppData);
-        deletePath.append(L"\\windscribe_extra.conf");
-        DeleteFile(deletePath.c_str());
-
-        deletePath = localAppData;
-        CoTaskMemFree(static_cast<void*>(localAppData));
-        deletePath.append(L"\\Windscribe\\Windscribe2\\*");
-
-        WIN32_FIND_DATA ffd;
-        HANDLE hFind = FindFirstFile(deletePath.c_str(), &ffd);
-        if (hFind != INVALID_HANDLE_VALUE) {
-            do {
-                wstring fullPath(deletePath);
-                fullPath.erase(fullPath.size()-1); // erase '*'
-                fullPath.append(ffd.cFileName);
-                DeleteFile(fullPath.c_str());
-            }
-            while (FindNextFile(hFind, &ffd) != 0);
-            FindClose(hFind);
+    const HRESULT comResult = ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    const auto comGuard = wsl::wsScopeGuard([comResult] {
+        if (SUCCEEDED(comResult)) {
+            ::CoUninitialize();
         }
-        DeleteFile(deletePath.c_str());
+    });
+
+    wsl::ScopedImpersonation impersonation(user.token());
+    if (!impersonation.isActive()) {
+        spdlog::warn(L"Skipping factory reset: could not impersonate the interactive user ({})", impersonation.error());
+        return;
+    }
+
+    HKEY userHive = nullptr;
+    LSTATUS status = ::RegOpenCurrentUser(KEY_READ | KEY_WRITE | DELETE, &userHive);
+    if (status == ERROR_SUCCESS) {
+        status = ::RegDeleteTreeW(userHive, ApplicationInfo::appRegistryKey());
+        ::RegCloseKey(userHive);
+    }
+    const bool settingsDeleted = status == ERROR_SUCCESS || status == ERROR_FILE_NOT_FOUND;
+    if (!settingsDeleted) {
+        spdlog::warn(L"Factory reset could not clear Windscribe preferences ({})", status);
+    }
+
+    bool filesDeleted = false;
+    if (SUCCEEDED(comResult) || comResult == RPC_E_CHANGED_MODE) {
+        filesDeleted = wsl::deleteUserAppFiles(user.token());
+    } else {
+        spdlog::warn(L"Factory reset could not initialize COM for file cleanup ({:#x})",
+                     static_cast<unsigned long>(comResult));
+    }
+    if (!settingsDeleted || !filesDeleted) {
+        spdlog::warn(L"Factory reset did not complete");
+    } else {
+        spdlog::info(L"Factory reset completed");
     }
 }
 

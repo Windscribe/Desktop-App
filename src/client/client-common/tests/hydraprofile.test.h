@@ -18,6 +18,8 @@ private slots:
     void testRejectsAServerAddress();
     void testDatacenterMustBeAHostname();
     void testDatacenterIdIsAPositiveWholeNumber();
+    void testDatacenterAndExitPortAreOptional();
+    void testFrontWithoutLabelOrHostnameIsNamedById();
     void testRejectsDuplicateEntry();
     void testMatchesTheDatacenterById();
     void testSummaryNamesFrontsByTheServerList();
@@ -28,4 +30,15 @@ private slots:
     void testRedactsTheEntryForLogs();
     void testAllIsAnOptionalBoolean();
     void testLocationsForPreferences();
+    void testParsesStaticIps();
+    void testVersion2HasNoStaticIps();
+    void testVersion3NeedsAnEntry();
+    void testRejectsBadStaticIps();
+    void testRejectsDuplicateStaticIpServer();
+    void testRejectsEntryListedAsFrontAndStaticIp();
+    void testMatchesTheStaticIpByServer();
+    void testSummaryNamesStaticIpsByTheUsersList();
+    void testLocationsListStaticIps();
+    void testAllNeedsFronts();
+    void testSaveLoadKeepsStaticIps();
 };

@@ -251,7 +251,7 @@
     </message>
     <message>
         <source>Factory Reset</source>
-        <translation>Paramètres par défaut</translation>
+        <translation>Réinitialisation d&apos;usine</translation>
     </message>
     <message>
         <source>Create shortcut</source>

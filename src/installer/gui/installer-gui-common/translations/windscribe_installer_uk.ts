@@ -159,8 +159,8 @@
         <translation>Варіанти встановлення Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
-        <translation>Інсталятор Windscribe приймає наступні необов&apos;язкові параметри commmand-line: </translation>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
+        <translation>Інсталятор Windscribe приймає наступні необов&apos;язкові параметри command-line: </translation>
     </message>
     <message>
         <source>Show this information.</source>

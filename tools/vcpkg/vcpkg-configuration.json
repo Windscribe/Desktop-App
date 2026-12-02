@@ -9,7 +9,7 @@
       {
         "kind": "git",
         "repository": "https://github.com/Windscribe/ws-vcpkg-registry",
-        "baseline": "3012065313af1adf459932c2b971d49ef25a49e3",
+        "baseline": "df4d60feb9f857cd521517f6f0a15feb624abb09",
         "packages": [
           "amneziawg",
           "boost-context",

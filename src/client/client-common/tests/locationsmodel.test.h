@@ -35,6 +35,7 @@ private slots:
     void testManagerFindStaticIpLocation();
     void testUnfavouriteReportsPinChange();
     void testCityNameForDatacenter();
+    void testStaticIpNameForServer();
 
 private:
     QVector<types::Location> testOriginal_;

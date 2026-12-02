@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>این نمایه hydra از نسخه قدیمی‌تر hydra است و فقط یک سرور را مشخص می‌کند؛ یک نمایه جدید درخواست کنید.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>نسخه نمایه hydra پشتیبانی نمی‌شود؛ این برنامه نسخه 2 را می‌خواند.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>نسخه نمایه hydra پشتیبانی نمی‌شود؛ این برنامه نسخه‌های 2 و 3 را می‌خواند.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>نمایه hydra نامعتبر: all باید true یا false باشد.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>%1 باید یک آرایه باشد</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>نمایه hydra نامعتبر: هیچ fronts یا IP استاتیکی ندارد.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>نمایه hydra نامعتبر: هیچ fronts ندارد.</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>نمایه hydra نامعتبر: front %1: ورودی %2 دو بار فهرست شده است.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>نمایه hydra نامعتبر: IP استاتیک %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>%1 دو بار فهرست شده است</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 از طریق %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 از طریق %2 (در فهرست سرورها نیست)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (در IP های استاتیک شما نیست)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

@@ -159,7 +159,7 @@
         <translation>Windscribe Kurulum Seçenekleri</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Windscribe kurulum programı aşağıdaki isteğe bağlı komut satırı parametrelerini kabul eder: </translation>
     </message>
     <message>

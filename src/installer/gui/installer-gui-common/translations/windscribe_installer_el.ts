@@ -159,7 +159,7 @@
         <translation>Επιλογές εγκατάστασης Windscribe</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Ο εγκαταστάτης του Windscribe δέχεται τις ακόλουθες προαιρετικές παραμέτρους γραμμής: </translation>
     </message>
     <message>

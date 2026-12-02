@@ -658,6 +658,44 @@ void TestLocationsModel::testCityNameForDatacenter()
     locationsModel_->resetRenamedLocations();
 }
 
+// A hydra static IP entry is listed by the user's own name for that static IP, found by the static IP's WireGuard
+// server address; one the user doesn't have has no name, and Preferences shows its address instead.
+void TestLocationsModel::testStaticIpNameForServer()
+{
+    QVERIFY(locationsModel_->staticIpNameForServer("198.51.100.7").isEmpty());
+
+    // The engine fills the server in from the static IP list (its wg_ip).
+    QVector<types::Location> locations = testOriginal_;
+    const LocationID toronto = LocationID::createStaticIpsLocationId("Toronto", "206.223.183.201");
+    const LocationID frankfurt = LocationID::createStaticIpsLocationId("Frankfurt", "193.176.87.171");
+    int found = 0;
+    for (types::Location &l : locations) {
+        for (types::City &city : l.cities) {
+            if (city.id == toronto) {
+                city.staticIpWgIp = "198.51.100.7";
+                ++found;
+            } else if (city.id == frankfurt) {
+                city.staticIpWgIp = "198.51.100.8";
+                ++found;
+            }
+        }
+    }
+    QCOMPARE(found, 2);
+    locationsModel_->updateLocations(bestLocation_, locations);
+
+    QCOMPARE(locationsModel_->staticIpNameForServer("198.51.100.7"), QString("Toronto - 206.223.183.201"));
+    QCOMPARE(locationsModel_->staticIpNameForServer("198.51.100.8"), QString("Frankfurt - 193.176.87.171"));
+    QVERIFY(locationsModel_->staticIpNameForServer("198.51.100.9").isEmpty());
+    // Matched by the server, not by the static IP's own address.
+    QVERIFY(locationsModel_->staticIpNameForServer("206.223.183.201").isEmpty());
+    QVERIFY(locationsModel_->staticIpNameForServer(QString()).isEmpty());
+
+    QCOMPARE(locationsModel_->staticIpServerForLocation(toronto), QString("198.51.100.7"));
+    QCOMPARE(locationsModel_->staticIpServerForLocation(frankfurt), QString("198.51.100.8"));
+    QVERIFY(locationsModel_->staticIpServerForLocation(LocationID::createApiLocationId(112, "Lima", "Amaru")).isEmpty());
+    QVERIFY(locationsModel_->staticIpServerForLocation(LocationID()).isEmpty());
+}
+
 QTEST_MAIN(TestLocationsModel)
 
 

@@ -1,0 +1,3 @@
+#pragma once
+
+#define IDR_WS_SUPPRESSES_SILENT_UNINSTALL_SURVEY 301

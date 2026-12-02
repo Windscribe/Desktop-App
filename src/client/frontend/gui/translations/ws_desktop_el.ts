@@ -2947,8 +2947,8 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>Αυτό το προφίλ hydra προέρχεται από παλαιότερη έκδοση του hydra και ορίζει έναν διακομιστή· ζητήστε ένα νέο.</translation>
     </message>
     <message>
-        <source>Unsupported hydra profile version; this app reads version 2.</source>
-        <translation>Μη υποστηριζόμενη έκδοση προφίλ hydra· αυτή η εφαρμογή διαβάζει την έκδοση 2.</translation>
+        <source>Unsupported hydra profile version; this app reads versions 2 and 3.</source>
+        <translation>Μη υποστηριζόμενη έκδοση προφίλ hydra· αυτή η εφαρμογή διαβάζει τις εκδόσεις 2 και 3.</translation>
     </message>
     <message>
         <source>Invalid hydra profile: unknown field %1.</source>
@@ -2963,6 +2963,14 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>Μη έγκυρο προφίλ hydra: το all πρέπει να είναι true ή false.</translation>
     </message>
     <message>
+        <source>%1 must be an array</source>
+        <translation>Το %1 πρέπει να είναι πίνακας</translation>
+    </message>
+    <message>
+        <source>Invalid hydra profile: it has no fronts or static IPs.</source>
+        <translation>Μη έγκυρο προφίλ hydra: δεν έχει fronts ή στατικές IP.</translation>
+    </message>
+    <message>
         <source>Invalid hydra profile: it has no fronts.</source>
         <translation>Μη έγκυρο προφίλ hydra: δεν έχει fronts.</translation>
     </message>
@@ -2975,12 +2983,24 @@ If the reinstall does not help, please contact Windscribe support for assistance
         <translation>Μη έγκυρο προφίλ hydra: front %1: η καταχώριση %2 εμφανίζεται δύο φορές.</translation>
     </message>
     <message>
+        <source>Invalid hydra profile: static IP %1: %2.</source>
+        <translation>Μη έγκυρο προφίλ hydra: στατική IP %1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 is listed twice</source>
+        <translation>Το %1 εμφανίζεται δύο φορές</translation>
+    </message>
+    <message>
         <source>%1 via %2</source>
         <translation>%1 μέσω %2</translation>
     </message>
     <message>
         <source>%1 via %2 (not in the server list)</source>
         <translation>%1 μέσω %2 (δεν υπάρχει στη λίστα διακομιστών)</translation>
+    </message>
+    <message>
+        <source>%1 (not in your static IPs)</source>
+        <translation>%1 (δεν είναι στις στατικές IP σας)</translation>
     </message>
     <message>
         <source>Could not read the hydra profile: %1</source>

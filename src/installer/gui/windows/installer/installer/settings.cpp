@@ -1,10 +1,14 @@
 #include "settings.h"
 
 #include <QSettings>
+#include <spdlog/spdlog.h>
+#include <system_error>
 
 #include "../../utils/applicationinfo.h"
+#include "../../utils/interactive_user.h"
 #include "../../utils/path.h"
 #include "wincryptutils.h"
+#include "wsscopeguard.h"
 
 Settings::Settings()
 {
@@ -84,13 +88,71 @@ void Settings::writeToRegistry() const
     installerReg.setValue("applicationPath", QString::fromStdWString(path_));
     installerReg.setValue("isCreateShortcut", isCreateShortcut_);
 
-    if (!username_.empty() && !password_.empty()) {
-        const auto encodedUsername = wsl::WinCryptUtils::encrypt(username_, wsl::WinCryptUtils::EncodeHex);
-        const auto encodedPassword = wsl::WinCryptUtils::encrypt(password_, wsl::WinCryptUtils::EncodeHex);
+    if (username_.empty() || password_.empty()) {
+        return;
+    }
 
-        QSettings appReg(QString::fromStdWString(ApplicationInfo::appRegistryKey()), QSettings::NativeFormat);
-        appReg.setValue("username", QString::fromStdString(encodedUsername));
-        appReg.setValue("password", QString::fromStdString(encodedPassword));
-        appReg.remove("authHash");
+    wsl::InteractiveUser user;
+    const DWORD userError = user.open();
+    if (userError != ERROR_SUCCESS) {
+        spdlog::warn(L"Skipping auto-login setup: could not identify the interactive user ({})", userError);
+        return;
+    }
+    wsl::ScopedImpersonation impersonation(user.token());
+    if (!impersonation.isActive()) {
+        spdlog::warn(L"Skipping auto-login setup: could not impersonate the interactive user ({})", impersonation.error());
+        return;
+    }
+
+    // DPAPI must protect the credentials as the same user who will read and decrypt them.
+    std::wstring encodedUsername, encodedPassword;
+    try {
+        const auto username = wsl::WinCryptUtils::encrypt(username_, wsl::WinCryptUtils::EncodeHex);
+        const auto password = wsl::WinCryptUtils::encrypt(password_, wsl::WinCryptUtils::EncodeHex);
+        encodedUsername.assign(username.begin(), username.end());
+        encodedPassword.assign(password.begin(), password.end());
+    } catch (const std::system_error &error) {
+        spdlog::warn("Could not encrypt auto-login credentials ({})", error.code().value());
+        return;
+    }
+
+    HKEY userHive = nullptr;
+    LSTATUS status = ::RegOpenCurrentUser(KEY_READ | KEY_WRITE, &userHive);
+    if (status != ERROR_SUCCESS) {
+        spdlog::warn(L"Could not open the interactive user's registry hive for auto-login ({})", status);
+        return;
+    }
+    const auto closeHive = wsl::wsScopeGuard([userHive] { ::RegCloseKey(userHive); });
+
+    HKEY appKey = nullptr;
+    status = ::RegCreateKeyExW(userHive, ApplicationInfo::appRegistryKey(), 0, nullptr, REG_OPTION_NON_VOLATILE,
+                               KEY_SET_VALUE, nullptr, &appKey, nullptr);
+    if (status != ERROR_SUCCESS) {
+        spdlog::warn(L"Could not open the interactive user's Windscribe settings for auto-login ({})", status);
+        return;
+    }
+    const auto closeAppKey = wsl::wsScopeGuard([appKey] { ::RegCloseKey(appKey); });
+    const auto writeString = [appKey](const wchar_t *name, const std::wstring &value) {
+        return ::RegSetValueExW(appKey, name, 0, REG_SZ, reinterpret_cast<const BYTE *>(value.c_str()),
+                                static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t)));
+    };
+
+    status = writeString(L"username", encodedUsername);
+    if (status == ERROR_SUCCESS) {
+        status = writeString(L"password", encodedPassword);
+        if (status != ERROR_SUCCESS) {
+            // Avoid leaving part of the new credential pair mixed with old credentials.
+            ::RegDeleteValueW(appKey, L"username");
+            ::RegDeleteValueW(appKey, L"password");
+        }
+    }
+    if (status == ERROR_SUCCESS) {
+        status = ::RegDeleteValueW(appKey, L"authHash");
+        if (status == ERROR_FILE_NOT_FOUND) {
+            status = ERROR_SUCCESS;
+        }
+    }
+    if (status != ERROR_SUCCESS) {
+        spdlog::warn(L"Could not update the interactive user's auto-login settings ({})", status);
     }
 }

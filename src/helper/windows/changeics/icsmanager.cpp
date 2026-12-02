@@ -66,11 +66,16 @@ bool IcsManager::change(const std::wstring &adapterName)
     HRESULT hr;
     CComPtr<INetConnection> pNetConnectionPublic;
     CComPtr<INetConnection> pNetConnectionPrivate;
+    // Device descriptions, logged if the public or private connection isn't found. Some Wi-Fi drivers expose the
+    // hotspot as an extra interface of the Wi-Fi adapter instead of a "Microsoft Wi-Fi Direct Virtual Adapter", and
+    // ICS does not list it. Connection names are left out: users can rename them, and the log is sent with debug logs.
+    std::vector<std::wstring> seenDevices;
 
     for (auto &it : pNetConnections) {
         NETCON_PROPERTIES *ppProps = NULL;
         hr = it->GetProperties(&ppProps);
         if (hr == S_OK) {
+            seenDevices.push_back(ppProps->pszwDeviceName ? ppProps->pszwDeviceName : L"");
 
             if (ppProps->pszwDeviceName != nullptr && wcsstr(ppProps->pszwDeviceName, L"Microsoft Wi-Fi Direct Virtual Adapter") != nullptr) {
                 pNetConnectionPrivate = it;
@@ -87,12 +92,17 @@ bool IcsManager::change(const std::wstring &adapterName)
         }
     }
 
-    if (pNetConnectionPublic == nullptr) {
-        spdlog::warn("Not found public network connection by name");
-        return false;
-    }
-    if (pNetConnectionPrivate == nullptr) {
-        spdlog::warn("Not found private network connection by name");
+    if (pNetConnectionPublic == nullptr || pNetConnectionPrivate == nullptr) {
+        if (pNetConnectionPublic == nullptr) {
+            spdlog::warn(L"Not found public network connection by name '{}'", adapterName);
+        }
+        if (pNetConnectionPrivate == nullptr) {
+            spdlog::warn("Not found private network connection by name");
+        }
+        spdlog::warn("ICS connections seen: {}", seenDevices.size());
+        for (const auto &device : seenDevices) {
+            spdlog::warn(L"  device='{}'", device);
+        }
         return false;
     }
 

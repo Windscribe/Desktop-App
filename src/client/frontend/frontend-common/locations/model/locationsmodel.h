@@ -69,6 +69,11 @@ public:
     QString cityNameForDatacenter(int datacenterId) const;
     // The datacenter id of an API city, or of the city a best location stands for; 0 for anything else.
     int datacenterIdForLocation(const LocationID &lid) const;
+    // The user's static IP with this WireGuard server address, named as its location id names it
+    // ("City - StaticIp"); empty when they have none with it.
+    QString staticIpNameForServer(const QString &server) const;
+    // The WireGuard server address of a static IP location; empty for anything else.
+    QString staticIpServerForLocation(const LocationID &lid) const;
 
     // the client of the class must explicitly save locations if required
     void saveFavoriteLocations();

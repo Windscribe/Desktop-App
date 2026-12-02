@@ -159,7 +159,7 @@
         <translation>Windscribe 설치 옵션</translation>
     </message>
     <message>
-        <source>The Windscribe installer accepts the following optional commmand-line parameters: </source>
+        <source>The Windscribe installer accepts the following optional command-line parameters: </source>
         <translation>Windscribe 설치 관리자는 다음과 같은 선택적 명령줄 매개 변수를 허용합니다. </translation>
     </message>
     <message>

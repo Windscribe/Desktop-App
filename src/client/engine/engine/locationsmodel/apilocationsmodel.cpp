@@ -403,6 +403,7 @@ BestAndAllLocations ApiLocationsModel::generateLocationsUpdated(const QVector<ap
             city.staticIpShortName = sid.shortName;
             city.staticIp = sid.staticIp;
             city.staticIpType = sid.type;
+            city.staticIpWgIp = sid.wgIp;
 
             item.cities << city;
         }

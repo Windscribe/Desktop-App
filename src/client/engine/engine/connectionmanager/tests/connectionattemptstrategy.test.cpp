@@ -75,6 +75,16 @@ void importHydraProfile(int datacenterId, const QString &datacenter = QString())
     QVERIFY2(HydraProfile::save(json, error).has_value(), qPrintable(error));
 }
 
+// Imports a profile with no fronts and one static IP entry at 203.0.113.5:8443, for the static IP whose WireGuard
+// server address is server.
+void importHydraStaticIpProfile(const QString &server)
+{
+    QString error;
+    const QByteArray json = QString(R"({"version":3,"kind":"windscribe.hydra.profile","fronts":[],"static_ips":[{
+        "server":"%1","exit_port":443,"entry_ip":"203.0.113.5","entry_port":8443}]})").arg(server).toUtf8();
+    QVERIFY2(HydraProfile::save(json, error).has_value(), qPrintable(error));
+}
+
 } // namespace
 
 void TestConnectionAttemptStrategy::initTestCase()
@@ -935,6 +945,30 @@ void TestConnectionAttemptStrategy::testHydraFrontMatchesTheIdNotTheHostname()
     QCOMPARE(strategy->giveUpError(), ConnectError::kNoError);
 }
 
+void TestConnectionAttemptStrategy::testHydraFrontWithoutHostnameOrExitPortRoutes()
+{
+    // A front with only datacenter_id, entry_ip and entry_port routes its datacenter through the entry; the logs
+    // name the datacenter by id, and the entry stays redacted.
+    auto li = makeLocationInfo();
+    QString error;
+    QVERIFY2(HydraProfile::save(QString(R"({"version":2,"kind":"windscribe.hydra.profile","fronts":[
+        {"datacenter_id":%1,"entry_ip":"203.0.113.5","entry_port":8443}]})").arg(kDatacenterId).toUtf8(), error).has_value(),
+             qPrintable(error));
+    QTest::ignoreMessage(QtInfoMsg, "Selected hydra entry 203.0.113.***:8443 for datacenter 12");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> strategy(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::WIREGUARD, 443, false), makePortMap({types::Protocol::WIREGUARD}),
+        types::ProxySettings(), {}, false, true, false));
+
+    const CurrentConnectionDescr descr = strategy->getCurrentConnectionSettings();
+    QCOMPARE(descr.ip, QString("203.0.113.5"));
+    QCOMPARE(descr.port, 8443u);
+    QCOMPARE(descr.portBeforeHydra, 443u);
+    QCOMPARE(descr.hydraDatacenter, QString("datacenter 12"));
+    QCOMPARE(strategy->giveUpError(), ConnectError::kHydraUnreachable);
+}
+
 void TestConnectionAttemptStrategy::testHydraIgnoredForNonWireGuard()
 {
     auto li = makeLocationInfo();
@@ -966,7 +1000,7 @@ void TestConnectionAttemptStrategy::testHydraWithoutMatchingFrontConnectsDirectl
     QVERIFY(descr.hydraDatacenter.isEmpty());
 }
 
-void TestConnectionAttemptStrategy::testHydraIgnoredForStaticIps()
+void TestConnectionAttemptStrategy::testHydraFrontIgnoredForStaticIps()
 {
     auto li = makeStaticIpsLocationInfo(kDatacenterId);
     importHydraProfile(kDatacenterId);
@@ -1050,6 +1084,142 @@ void TestConnectionAttemptStrategy::testNonFrontedLocationStillFailsOver()
         makePortMap({types::Protocol::WIREGUARD, types::Protocol::OPENVPN_UDP}), types::ProxySettings(), {}, false, true, false));
 
     QVERIFY(strategy->isAutomaticMode());
+    QCOMPARE(strategy->giveUpError(), ConnectError::kNoError);
+}
+
+void TestConnectionAttemptStrategy::testHydraStaticIpDialsTheEntryWithItsOwnKey()
+{
+    // makeStaticIpsLocationInfo()'s static IP is dialled at its wg_ip, 10.255.255.1, which the entry stands in
+    // for. Only the address dialled changes: the key, the node (whose hostname fetches the static IP's own
+    // config) and the credentials are the static IP's.
+    auto li = makeStaticIpsLocationInfo();
+    importHydraStaticIpProfile("10.255.255.1");
+    QTest::ignoreMessage(QtInfoMsg, "Selected hydra entry 203.0.113.***:8443 for static IP 10.255.255.1");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> strategy(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::WIREGUARD, 443, false), makePortMap({types::Protocol::WIREGUARD}),
+        types::ProxySettings(), {}, false, true, false));
+
+    const CurrentConnectionDescr descr = strategy->getCurrentConnectionSettings();
+    QCOMPARE(descr.connectionNodeType, CONNECTION_NODE_STATIC_IPS);
+    QCOMPARE(descr.protocol, types::Protocol(types::Protocol::WIREGUARD));
+    QCOMPARE(descr.ip, QString("203.0.113.5"));
+    QCOMPARE(descr.port, 8443u);
+    QCOMPARE(descr.portBeforeHydra, 443u);
+    QCOMPARE(descr.hydraDatacenter, QString("10.255.255.1"));
+    QCOMPARE(descr.wireGuard.peerPublicKey, QString("pubkey1"));
+    QCOMPARE(descr.hostname, QString("static1"));
+    QCOMPARE(descr.nodeId, 201);
+    QCOMPARE(descr.staticIps.credentials.username(), QString("user1"));
+    QCOMPARE(descr.staticIps.ports.size(), 2);
+    QCOMPARE(strategy->giveUpError(), ConnectError::kHydraUnreachable);
+}
+
+void TestConnectionAttemptStrategy::testHydraUnmappedStaticIpConnectsDirectly()
+{
+    // The profile maps another static IP: this one connects to its own wg_ip, in automatic mode as usual.
+    auto li = makeStaticIpsLocationInfo();
+    importHydraStaticIpProfile("198.51.100.7");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> manual(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::WIREGUARD, 443, false), makePortMap({types::Protocol::WIREGUARD}),
+        types::ProxySettings(), {}, false, true, false));
+    CurrentConnectionDescr descr = manual->getCurrentConnectionSettings();
+    QCOMPARE(descr.ip, QString("10.255.255.1"));
+    QCOMPARE(descr.port, 443u);
+    QCOMPARE(descr.portBeforeHydra, 0u);
+    QVERIFY(descr.hydraDatacenter.isEmpty());
+    QCOMPARE(manual->giveUpError(), ConnectError::kNoError);
+
+    QScopedPointer<IConnectionAttemptStrategy> automatic(factory.createStrategy(
+        makeStaticIpsLocationInfo(), types::ConnectionSettings(types::Protocol::WIREGUARD, 443, true),
+        makePortMap({types::Protocol::WIREGUARD, types::Protocol::OPENVPN_UDP}), types::ProxySettings(), {}, false, true, false));
+    QVERIFY(automatic->isAutomaticMode());
+    QCOMPARE(automatic->giveUpError(), ConnectError::kNoError);
+    QCOMPARE(automatic->getCurrentConnectionSettings().ip, QString("10.255.255.1"));
+}
+
+void TestConnectionAttemptStrategy::testHydraStaticIpAutoModeOnlyDialsTheEntry()
+{
+    // Fails closed as a fronted datacenter does: automatic mode tries WireGuard through the entry only, then gives
+    // up with the hydra error instead of trying another protocol or the static IP directly.
+    auto li = makeStaticIpsLocationInfo();
+    importHydraStaticIpProfile("10.255.255.1");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> strategy(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::OPENVPN_UDP, 443, true),
+        makePortMap({types::Protocol::OPENVPN_UDP, types::Protocol::WIREGUARD, types::Protocol::IKEV2}),
+        types::ProxySettings(), {}, false, true, false));
+
+    QVERIFY(!strategy->isAutomaticMode());
+    QSignalSpy spy(strategy.data(), &IConnectionAttemptStrategy::protocolStatusChanged);
+    int attempts = 0;
+    while (!strategy->isFailed()) {
+        const CurrentConnectionDescr descr = strategy->getCurrentConnectionSettings();
+        QCOMPARE(descr.connectionNodeType, CONNECTION_NODE_STATIC_IPS);
+        QCOMPARE(descr.protocol, types::Protocol(types::Protocol::WIREGUARD));
+        QCOMPARE(descr.ip, QString("203.0.113.5"));
+        QCOMPARE(descr.port, 8443u);
+        strategy->putFailedConnection();
+        ++attempts;
+    }
+    QCOMPARE(attempts, 2);
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(strategy->giveUpError(), ConnectError::kHydraUnreachable);
+}
+
+void TestConnectionAttemptStrategy::testHydraStaticIpManualOpenVpnIsRefused()
+{
+    auto li = makeStaticIpsLocationInfo();
+    importHydraStaticIpProfile("10.255.255.1");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> strategy(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::OPENVPN_UDP, 443, false), makePortMap({types::Protocol::OPENVPN_UDP}),
+        types::ProxySettings(), {}, false, true, false));
+
+    QCOMPARE(strategy->getCurrentConnectionSettings().connectionNodeType, CONNECTION_NODE_ERROR);
+    QCOMPARE(strategy->giveUpError(), ConnectError::kHydraNeedsWireGuard);
+}
+
+void TestConnectionAttemptStrategy::testHydraStaticIpAlwaysOnPlusIsNotSubstituted()
+{
+    // Under Always On+ with no cached config, a mapped static IP still dials WireGuard through the entry rather
+    // than switching to IKEv2 or OpenVPN.
+    auto li = makeStaticIpsLocationInfo();
+    importHydraStaticIpProfile("10.255.255.1");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> strategy(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::WIREGUARD, 443, false),
+        makePortMap({types::Protocol::WIREGUARD, types::Protocol::IKEV2, types::Protocol::OPENVPN_UDP}),
+        types::ProxySettings(), {}, true, false, false));
+
+    const CurrentConnectionDescr descr = strategy->getCurrentConnectionSettings();
+    QCOMPARE(descr.protocol, types::Protocol(types::Protocol::WIREGUARD));
+    QCOMPARE(descr.ip, QString("203.0.113.5"));
+    QCOMPARE(descr.port, 8443u);
+}
+
+void TestConnectionAttemptStrategy::testHydraStaticIpEntryIgnoredForDatacenters()
+{
+    // A static IP entry applies to static IPs only, even when its server is one of a datacenter's nodes.
+    auto li = makeLocationInfo();
+    importHydraStaticIpProfile("10.0.0.1");
+
+    ConnectionAttemptStrategyFactory factory;
+    QScopedPointer<IConnectionAttemptStrategy> strategy(factory.createStrategy(
+        li, types::ConnectionSettings(types::Protocol::WIREGUARD, 443, false), makePortMap({types::Protocol::WIREGUARD}),
+        types::ProxySettings(), {}, false, true, false));
+
+    const CurrentConnectionDescr descr = strategy->getCurrentConnectionSettings();
+    QCOMPARE(descr.hostname, QString("node1"));
+    QCOMPARE(descr.ip, QString("10.0.0.1"));
+    QCOMPARE(descr.port, 443u);
+    QVERIFY(descr.hydraDatacenter.isEmpty());
     QCOMPARE(strategy->giveUpError(), ConnectError::kNoError);
 }
 

@@ -25,6 +25,7 @@ set(SOURCES
     ../utils/path.cpp
     ../utils/persistent_log.cpp
     ../utils/secure_dir.cpp
+    ../utils/user_app_data.cpp
     ../utils/utils.cpp
     uninstall.rc
 )
@@ -57,6 +58,7 @@ target_link_libraries(uninstall
                       PRIVATE
                       bcrypt
                       comctl32
+                      ntdll
                       shlwapi
                       fmt::fmt-header-only
                       spdlog::spdlog_header_only

@@ -3,6 +3,7 @@
 #include "path.h"
 #include "utils.h"
 #include "version/ws_version.h"
+#include "ws_branding.h"
 
 namespace ApplicationInfo {
 
@@ -59,9 +60,9 @@ wstring defaultInstallPath()
     return Path::append(programFiles, name());
 }
 
-wstring appRegistryKey()
+const wchar_t *appRegistryKey()
 {
-    return L"HKEY_CURRENT_USER\\Software\\Windscribe\\Windscribe2";
+    return L"Software\\" WS_SETTINGS_ORG_W L"\\" WS_SETTINGS_APP_W;
 }
 
 wstring installerRegistryKey(bool includeRootKey)

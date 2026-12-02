@@ -39,6 +39,9 @@ public:
     // The server list's own name for the datacenter with this id ("City - Nick"), or empty.
     QString cityNameForDatacenter(int datacenterId) const { return locationsModel_->cityNameForDatacenter(datacenterId); }
     int datacenterIdForLocation(const LocationID &lid) const { return locationsModel_->datacenterIdForLocation(lid); }
+    // The user's static IP with this WireGuard server address ("City - StaticIp"), or empty.
+    QString staticIpNameForServer(const QString &server) const { return locationsModel_->staticIpNameForServer(server); }
+    QString staticIpServerForLocation(const LocationID &lid) const { return locationsModel_->staticIpServerForLocation(lid); }
 
     // Pins the IP reached on the location's server. Static IP and custom config locations have no pinnable server.
     bool pinIp(LocationID locationId, const QString &hostname, const QString &ip);
