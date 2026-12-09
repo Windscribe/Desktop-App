@@ -43,9 +43,12 @@ namespace WinUtils
 
     DWORD getOSBuildNumber();
 
-    // Finds the PID owning the IPv4 loopback TCP connection identified by (localPort, remotePort)
-    // in host byte order. Used to verify that the OpenVPN management socket we connected to is owned
-    // by the genuine, helper-spawned OpenVPN process. Returns false if no matching connection is
-    // found. Requires no special privileges (reads the system TCP table).
-    bool getTcpConnectionOwnerPid(quint16 localPort, quint16 remotePort, DWORD &outPid);
+    // Finds the PID owning the established IPv4 loopback TCP connection identified by
+    // (localPort, remotePort) in host byte order. Used to verify that the OpenVPN management socket we
+    // connected to is owned by the genuine, helper-spawned OpenVPN process. Returns false if no
+    // established connection matches; if a matching entry exists in another state, its MIB_TCP_STATE
+    // is stored in outOtherState (kTcpTableReadFailed if the table could not be read, 0 otherwise).
+    // Requires no special privileges (reads the system TCP table).
+    constexpr DWORD kTcpTableReadFailed = 0xFFFFFFFF;
+    bool getTcpConnectionOwnerPid(quint16 localPort, quint16 remotePort, DWORD &outPid, DWORD *outOtherState = nullptr);
 }

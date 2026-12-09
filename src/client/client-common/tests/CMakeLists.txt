@@ -148,6 +148,21 @@ if(IS_BUILD_TESTS)
         ws_add_test(dnsleakparse)
     endif()
 
+    # Windows-only: WinUtils reads the Windows TCP table for the OpenVPN management peer check.
+    if(WIN32)
+        add_executable(winutils.test
+            winutils.test.cpp
+            winutils.test.h
+        )
+        target_link_libraries(winutils.test PRIVATE
+            Qt6::Test Qt6::Network engine client-common spdlog::spdlog ws2_32.lib ${OS_SPECIFIC_LIBRARIES})
+        target_include_directories(winutils.test PRIVATE
+            ${PROJECT_DIRECTORY}/client-common
+        )
+        set_target_properties(winutils.test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+        ws_add_test(winutils)
+    endif()
+
     add_executable(settingsvalidation.test
         settingsvalidation.test.cpp
         settingsvalidation.test.h

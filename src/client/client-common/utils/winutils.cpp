@@ -625,9 +625,12 @@ DWORD WinUtils::getOSBuildNumber()
     return 0;
 }
 
-bool WinUtils::getTcpConnectionOwnerPid(quint16 localPort, quint16 remotePort, DWORD &outPid)
+bool WinUtils::getTcpConnectionOwnerPid(quint16 localPort, quint16 remotePort, DWORD &outPid, DWORD *outOtherState)
 {
     outPid = 0;
+    if (outOtherState) {
+        *outOtherState = 0;
+    }
 
     const DWORD kLoopbackAddr = htonl(INADDR_LOOPBACK);
 
@@ -645,23 +648,30 @@ bool WinUtils::getTcpConnectionOwnerPid(quint16 localPort, quint16 remotePort, D
 
     if (dwRetVal != NO_ERROR) {
         qCCritical(LOG_BASIC) << "getTcpConnectionOwnerPid GetTcpTable2 failed: " << dwRetVal;
+        if (outOtherState) {
+            *outOtherState = kTcpTableReadFailed;
+        }
         return false;
     }
 
     const auto *pTcpTable = reinterpret_cast<const MIB_TCPTABLE2 *>(buffer.get());
     for (DWORD i = 0; i < pTcpTable->dwNumEntries; ++i) {
         const auto *entry = &pTcpTable->table[i];
-        if (entry->dwState == MIB_TCP_STATE_ESTAB &&
-            entry->dwLocalAddr == kLoopbackAddr &&
-            entry->dwRemoteAddr == kLoopbackAddr &&
-            ntohs(static_cast<u_short>(entry->dwLocalPort)) == localPort &&
-            ntohs(static_cast<u_short>(entry->dwRemotePort)) == remotePort) {
+        if (entry->dwLocalAddr != kLoopbackAddr ||
+            entry->dwRemoteAddr != kLoopbackAddr ||
+            ntohs(static_cast<u_short>(entry->dwLocalPort)) != localPort ||
+            ntohs(static_cast<u_short>(entry->dwRemotePort)) != remotePort) {
+            continue;
+        }
+        if (entry->dwState == MIB_TCP_STATE_ESTAB) {
             outPid = entry->dwOwningPid;
             return true;
         }
+        if (outOtherState) {
+            *outOtherState = entry->dwState;
+        }
     }
 
-    qCCritical(LOG_BASIC) << "getTcpConnectionOwnerPid failed to find the PID";
     return false;
 }
 

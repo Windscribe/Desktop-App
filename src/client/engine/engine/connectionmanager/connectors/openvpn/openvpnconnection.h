@@ -45,6 +45,12 @@ private:
 #endif
     static constexpr int MAX_WAIT_OPENVPN_ON_START = 20000;
     static constexpr int MANAGEMENT_SOCKET_RETRY_DELAY_MS = 100;
+#ifdef Q_OS_WIN
+    // OpenVPN's side of the management connection can be missing from the TCP table, or not yet
+    // established, for a short time after our connect completes. Poll for it before giving up.
+    static constexpr int PEER_VERIFY_POLL_MS = 10;
+    static constexpr int PEER_VERIFY_MAX_WAIT_MS = 500;
+#endif
 
     Helper *helper_;
     OpenVpnSessionParams sessionParams_;
@@ -58,6 +64,8 @@ private:
     // Holds connected() back until the adapter address is Preferred; see NetworkUtils_win::kAddressPreferredMaxWaitMs.
     boost::asio::steady_timer adapterReadyTimer_;
     QElapsedTimer adapterReadyElapsed_;
+    boost::asio::steady_timer peerVerifyTimer_;
+    QElapsedTimer peerVerifyElapsed_;
 #endif
 
     QString config_;
@@ -152,9 +160,13 @@ private:
     void asyncConnectToManagementSocket();
     void retryConnectToManagementSocket(const boost::system::error_code& err);
 #ifdef Q_OS_WIN
-    bool verifyOpenVpnPeer();
+    enum class PeerCheck { kVerified, kNotFound, kRejected };
+    PeerCheck verifyOpenVpnPeer(unsigned long &outOtherState);
+    void continueVerifyOpenVpnPeer(const boost::system::error_code &err);
+    void failOpenVpnPeerVerification();
 #endif
     void funcConnectToOpenVPN(const boost::system::error_code& err);
+    void onManagementSocketReady();
     void handleRead(const boost::system::error_code& err, size_t bytes_transferred);
     void funcDisconnect();
 

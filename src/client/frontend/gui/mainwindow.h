@@ -385,6 +385,7 @@ private:
 
 #if defined(Q_OS_MACOS)
     void hideShowDockIcon(bool hideFromDock);
+    void showDockIcon();
     QTimer hideShowDockIconTimer_;
     bool currentDockIconVisibility_;
     bool desiredDockIconVisibility_;

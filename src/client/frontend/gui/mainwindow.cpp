@@ -3185,12 +3185,21 @@ void MainWindow::onPreferencesHideFromDockChanged(bool hideFromDock)
     hideShowDockIcon(hideFromDock);
 }
 
+void MainWindow::showDockIcon()
+{
+    MacUtils::showDockIcon();
+    // The Dock shows the bundle icon when the app returns to it, so set the state icon again.
+    // Workaround for a macOS bug: the Dock sometimes drops an icon set this soon, so send it again once it has settled.
+    qApp->setWindowIcon(qApp->windowIcon());
+    QTimer::singleShot(2000, this, [] { qApp->setWindowIcon(qApp->windowIcon()); });
+}
+
 void MainWindow::hideShowDockIconImpl(bool bAllowActivateAndShow)
 {
     if (currentDockIconVisibility_ != desiredDockIconVisibility_) {
         currentDockIconVisibility_ = desiredDockIconVisibility_;
         if (currentDockIconVisibility_) {
-            MacUtils::showDockIcon();
+            showDockIcon();
         }
         else {
             // A call to |hideDockIcon| will hide the window, this is annoying but that's how
@@ -3218,7 +3227,7 @@ void MainWindow::activateAndShow()
     // qDebug() << "ActivateAndShow()";
 #ifdef Q_OS_MACOS
     if (!backend_->getPreferences()->isHideFromDock()) {
-        MacUtils::showDockIcon();
+        showDockIcon();
     }
 
 #endif

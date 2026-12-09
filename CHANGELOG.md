@@ -1,3 +1,10 @@
+2.26.7 (07/12/2026)
+Windows:
+   * Fixed OpenVPN connections sometimes failing right after connecting, because the app checked the OpenVPN management connection before Windows listed it as established. #2134
+macOS:
+   * Fixed the Dock icon losing its connected checkmark after reopening the app from the menu bar with Close to Tray on. #2135
+
+
 2.26.6 (01/12/2026)
 All:
    * Improved French translations from GitHub user `samohtoiab`. #2131

@@ -35,6 +35,7 @@ OpenVPNConnection::OpenVPNConnection(QObject *parent, Helper *helper, types::Pro
     bStopThread_(false), connectRetryTimer_(io_context_),
 #ifdef Q_OS_WIN
     adapterReadyTimer_(io_context_),
+    peerVerifyTimer_(io_context_),
 #endif
     currentState_(STATUS_DISCONNECTED),
     isRedirectGatewayObserved_(false), privKeyPassword_("")
@@ -469,17 +470,18 @@ void OpenVPNConnection::asyncConnectToManagementSocket()
 }
 
 #ifdef Q_OS_WIN
-bool OpenVPNConnection::verifyOpenVpnPeer()
+OpenVPNConnection::PeerCheck OpenVPNConnection::verifyOpenVpnPeer(unsigned long &outOtherState)
 {
+    outOtherState = 0;
     if (!stateVariables_.socket) {
-        return false;
+        return PeerCheck::kRejected;
     }
 
     boost::system::error_code ec;
     const auto localEp = stateVariables_.socket->local_endpoint(ec);
     if (ec) {
         qCCritical(LOG_CONNECTION) << "verifyOpenVpnPeer: local_endpoint failed:" << QString::fromStdString(ec.message());
-        return false;
+        return PeerCheck::kRejected;
     }
 
     const quint16 localPort = localEp.port();                                          // engine end (E)
@@ -490,21 +492,74 @@ bool OpenVPNConnection::verifyOpenVpnPeer()
     // spawned (whose binary the helper signature-verified before launch, and whose handle the helper
     // keeps open so the PID cannot be reused while OpenVPN runs).
     DWORD ownerPid = 0;
-    if (!WinUtils::getTcpConnectionOwnerPid(managementPort, localPort, ownerPid)) {
-        qCCritical(LOG_CONNECTION) << "verifyOpenVpnPeer: could not find owner PID for the management connection";
-        return false;
+    if (!WinUtils::getTcpConnectionOwnerPid(managementPort, localPort, ownerPid, &outOtherState)) {
+        return outOtherState == WinUtils::kTcpTableReadFailed ? PeerCheck::kRejected : PeerCheck::kNotFound;
     }
 
     if (stateVariables_.openVpnPid == 0 || ownerPid != stateVariables_.openVpnPid) {
         qCCritical(LOG_CONNECTION) << "verifyOpenVpnPeer: management peer PID mismatch, expected"
                                    << stateVariables_.openVpnPid << "got" << ownerPid;
-        return false;
+        return PeerCheck::kRejected;
     }
 
-    qCInfo(LOG_CONNECTION) << "OpenVPN management peer verified (pid" << ownerPid << ", port" << managementPort << ")";
-    return true;
+    qCInfo(LOG_CONNECTION) << "OpenVPN management peer verified (pid" << ownerPid << ", port" << managementPort
+                           << ", after" << peerVerifyElapsed_.elapsed() << "ms)";
+    return PeerCheck::kVerified;
+}
+
+void OpenVPNConnection::continueVerifyOpenVpnPeer(const boost::system::error_code &)
+{
+    unsigned long otherState = 0;
+    const PeerCheck result = verifyOpenVpnPeer(otherState);
+    if (result == PeerCheck::kVerified) {
+        onManagementSocketReady();
+        return;
+    }
+
+    // Only a missing entry is retried. A wrong owner is rejected at once.
+    if (result == PeerCheck::kNotFound && peerVerifyElapsed_.elapsed() < PEER_VERIFY_MAX_WAIT_MS) {
+        peerVerifyTimer_.expires_after(std::chrono::milliseconds(PEER_VERIFY_POLL_MS));
+        peerVerifyTimer_.async_wait(boost::bind(&OpenVPNConnection::continueVerifyOpenVpnPeer, this,
+                                                boost::asio::placeholders::error));
+        return;
+    }
+
+    // Disconnect requested and the peer was never found: let the kill timer terminate OpenVPN.
+    if (result == PeerCheck::kNotFound && bStopThread_) {
+        return;
+    }
+
+    if (result == PeerCheck::kNotFound) {
+        qCCritical(LOG_CONNECTION) << "verifyOpenVpnPeer: could not find owner PID for the management connection after"
+                                   << peerVerifyElapsed_.elapsed() << "ms, matching entry state:" << otherState;
+    }
+    failOpenVpnPeerVerification();
+}
+
+void OpenVPNConnection::failOpenVpnPeerVerification()
+{
+    qCCritical(LOG_CONNECTION) << "OpenVPN management peer verification failed; aborting connection";
+    QTimer::singleShot(0, &killControllerTimer_, SLOT(stop()));
+    stateVariables_.socket.reset();
+    helper_->executeTaskKill(kTargetOpenVpn);
+    setCurrentStateAndEmitError(STATUS_DISCONNECTED, ConnectError::kLocalProcessNotResponding);
 }
 #endif
+
+void OpenVPNConnection::onManagementSocketReady()
+{
+    qCInfo(LOG_CONNECTION) << "Program connected to openvpn socket";
+    setCurrentState(STATUS_CONNECTED_TO_SOCKET);
+    stateVariables_.buffer.reset(new boost::asio::streambuf());
+    boost::asio::async_read_until(*stateVariables_.socket, *stateVariables_.buffer, "\n",
+            boost::bind(&OpenVPNConnection::handleRead, this,
+              boost::asio::placeholders::error, boost::asio::placeholders::bytes_transferred));
+
+    if (bStopThread_)
+    {
+        funcDisconnect();
+    }
+}
 
 void OpenVPNConnection::funcConnectToOpenVPN(const boost::system::error_code& err)
 {
@@ -514,27 +569,11 @@ void OpenVPNConnection::funcConnectToOpenVPN(const boost::system::error_code& er
         // grabbed/co-bound the management socket to impersonate OpenVPN and harvest credentials or
         // spoof connection state.
 #ifdef Q_OS_WIN
-        if (!verifyOpenVpnPeer())
-        {
-            qCCritical(LOG_CONNECTION) << "OpenVPN management peer verification failed; aborting connection";
-            QTimer::singleShot(0, &killControllerTimer_, SLOT(stop()));
-            stateVariables_.socket.reset();
-            helper_->executeTaskKill(kTargetOpenVpn);
-            setCurrentStateAndEmitError(STATUS_DISCONNECTED, ConnectError::kLocalProcessNotResponding);
-            return;
-        }
+        peerVerifyElapsed_.start();
+        continueVerifyOpenVpnPeer(boost::system::error_code());
+#else
+        onManagementSocketReady();
 #endif
-        qCInfo(LOG_CONNECTION) << "Program connected to openvpn socket";
-        setCurrentState(STATUS_CONNECTED_TO_SOCKET);
-        stateVariables_.buffer.reset(new boost::asio::streambuf());
-        boost::asio::async_read_until(*stateVariables_.socket, *stateVariables_.buffer, "\n",
-                boost::bind(&OpenVPNConnection::handleRead, this,
-                  boost::asio::placeholders::error, boost::asio::placeholders::bytes_transferred));
-
-        if (bStopThread_)
-        {
-            funcDisconnect();
-        }
     }
     else
     {
