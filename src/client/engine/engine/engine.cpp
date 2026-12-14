@@ -932,7 +932,7 @@ void Engine::cleanupImpl(bool isUpdating)
             qCInfo(LOG_BASIC) << "Cleanup, connection manager no need disconnect";
         }
 
-        connectionManager_->removeIkev2ConnectionFromOS();
+        connectionManager_->removeIkev2ConnectionFromOS(false);
     }
 
     // turn off split tunneling
@@ -1183,7 +1183,7 @@ void Engine::logoutImplAfterDisconnect(bool keepFirewallOn)
 
     if (connectionManager_) {
         connectionManager_->removeStoredConfig();
-        connectionManager_->removeIkev2ConnectionFromOS();
+        connectionManager_->removeIkev2ConnectionFromOS(true);
     }
 
     if (!keepFirewallOn)
@@ -1997,21 +1997,9 @@ void Engine::updateVersionImpl(qint64 windowHandle)
         const QString installerPath = downloadHelper_->downloadInstallerPath();
         downloads.insert(installerUrl_, installerPath);
 #if defined(Q_OS_LINUX)
-        // The helper-side signature check (Engine::updateDownloaded) requires the public
-        // key alongside every package, plus a detached signature so verification is uniform
-        // across all formats (.asc for .deb and .rpm, .sig for .pkg.tar.zst). The install
-        // step passes --nogpgcheck/--no-gpg-checks, so RPM's embedded header signature is
-        // never verified natively at install time; the helper's detached-.asc check is the
-        // only signature verification, sharing one gpgv-based code path with the other
-        // formats. DownloadHelper fails as a whole if any of these fetches fails, so a
-        // server that omits a required sibling cannot sneak an unsigned package past the
-        // in-app updater.
-        downloads.insert(installerUrl_ + ".pub", installerPath + ".pub");
-        if (installerPath.endsWith(".deb") || installerPath.endsWith(".rpm")) {
-            downloads.insert(installerUrl_ + ".asc", installerPath + ".asc");
-        } else if (installerPath.endsWith(".pkg.tar.zst")) {
-            downloads.insert(installerUrl_ + ".sig", installerPath + ".sig");
-        }
+        // The helper refuses a package without its ML-DSA signature file, and DownloadHelper fails as a whole if any
+        // fetch fails, so a server that leaves the file out gets an error rather than an unchecked install.
+        downloads.insert(installerUrl_ + ".mldsa", installerPath + ".mldsa");
 #endif
         downloadHelper_->get(downloads);
     } else {
@@ -2073,9 +2061,7 @@ void Engine::onDownloadHelperFinished(const DownloadHelper::DownloadState &state
         qCInfo(LOG_DOWNLOADER) << "Removing incomplete installer";
         QFile::remove(installerPath_);
 #ifdef Q_OS_LINUX
-        QFile::remove(installerPath_ + ".pub");
-        QFile::remove(installerPath_ + ".asc");
-        QFile::remove(installerPath_ + ".sig");
+        QFile::remove(installerPath_ + ".mldsa");
 #endif
         emit updateVersionChanged(0, UPDATE_VERSION_STATE_DONE, UPDATE_VERSION_ERROR_DL_FAIL);
         return;
@@ -2125,22 +2111,13 @@ void Engine::onDownloadHelperFinished(const DownloadHelper::DownloadState &state
     installerPath_ = stagedPath;
 #elif defined Q_OS_LINUX
 
-    // Stage the downloaded package (and its sibling .pub / .asc / .sig) into a root-owned
-    // location under /var/lib/windscribe/update/ and verify the signature there. The helper
-    // validates the downloaded public key's master fingerprint against the compile-time
-    // anchor (LINUX_SIGNING_MASTER_FINGERPRINTS), then verifies the package signature using
-    // that key (gpgv against the detached .asc/.sig). The GPG signature rooted in the
-    // compile-time fingerprint is the trust anchor.
-    // Persist the cleanup flag *before* invoking the helper so a crash inside the helper
-    // (or between IPC return and any subsequent work) still results in cleanup on the next
-    // engine init. If staging fails, the flag stays set — the next stage call wipes the
-    // entire update dir anyway, so a leftover flag is self-healing rather than a leak.
+    // Verify in a root-owned staging folder, as the helper's ML-DSA check is the only signature check. The cleanup
+    // flag is saved first so a helper crash still gets cleaned up on the next engine start; a leftover flag is
+    // harmless because the next stage call wipes the folder.
     QSettings().setValue("engine/pendingInstallerCleanup", true);
     const QString stagedPath = helper_->installerStageAndVerify(installerPath_);
     QFile::remove(installerPath_);
-    QFile::remove(installerPath_ + ".pub");
-    QFile::remove(installerPath_ + ".asc");
-    QFile::remove(installerPath_ + ".sig");
+    QFile::remove(installerPath_ + ".mldsa");
     if (stagedPath.isEmpty()) {
         qCInfo(LOG_AUTO_UPDATER) << "Failed to stage/verify installer";
         emit updateVersionChanged(0, UPDATE_VERSION_STATE_DONE, UPDATE_VERSION_ERROR_SIGN_FAIL);
@@ -2584,6 +2561,8 @@ void Engine::onApiResourceManagerCallback(ApiResourcesManagerNotification notifi
         onApiResourcesManagerAmneziawgUnblockParamsFetched();
     } else if (notification == ApiResourcesManagerNotification::kAmneziawgConfigIdUpdated) {
         onApiResourcesManagerAmneziawgConfigIdUpdated();
+    } else if (notification == ApiResourcesManagerNotification::kResidentialDataUpdated) {
+        // Residential data is not supported in 2.x
     } else {
         WS_ASSERT(false);
     }

@@ -56,7 +56,7 @@ public:
     const AdapterGatewayInfo &getDefaultAdapterInfo() const;
     const AdapterGatewayInfo &getVpnAdapterInfo() const;
 
-    void removeIkev2ConnectionFromOS();
+    void removeIkev2ConnectionFromOS(bool isLogout);
     void removeStoredConfig();
 
     void continueWithUsernameAndPassword(const QString &username, const QString &password, bool bNeedReconnect);

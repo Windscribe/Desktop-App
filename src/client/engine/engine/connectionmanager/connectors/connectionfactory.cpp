@@ -37,12 +37,15 @@ IConnection *ConnectionFactory::createConnection(types::Protocol protocol, QObje
     return nullptr;
 }
 
-void ConnectionFactory::removeIkev2ConnectionFromOS()
+void ConnectionFactory::removeIkev2ConnectionFromOS(bool isLogout)
 {
 #ifdef Q_OS_WIN
+    Q_UNUSED(isLogout);
     IKEv2Connection_win::removeIkev2ConnectionFromOS(helper_);
 #elif defined Q_OS_MACOS
-    IKEv2Connection_mac::removeIkev2ConnectionFromOS();
+    IKEv2Connection_mac::removeIkev2ConnectionFromOS(isLogout);
+#else
+    Q_UNUSED(isLogout);
 #endif
 }
 

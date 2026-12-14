@@ -199,9 +199,9 @@ const AdapterGatewayInfo &ConnectionManager::getVpnAdapterInfo() const
     return vpnAdapterInfo_;
 }
 
-void ConnectionManager::removeIkev2ConnectionFromOS()
+void ConnectionManager::removeIkev2ConnectionFromOS(bool isLogout)
 {
-    connectionFactory_->removeIkev2ConnectionFromOS();
+    connectionFactory_->removeIkev2ConnectionFromOS(isLogout);
 }
 
 void ConnectionManager::removeStoredConfig()

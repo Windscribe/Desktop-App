@@ -16,13 +16,8 @@
                                 "certificate leaf[field.1.2.840.113635.100.6.1.13] and " \
                                 "certificate leaf[subject.OU] = \"" MACOS_CERT_TEAM_ID "\""
 
-// Accepted V4 fingerprints (40 hex chars, uppercase, no spaces) of the Windscribe Linux Packaging
-// master keys. The helper rejects any in-app update whose downloaded .pub does not contain a primary
-// key matching one of these entries. List form supports master rotation: a new master is appended in
-// release N, the old one stays valid until a future release drops it.
-//
-// The trust anchor is the master fingerprint, not a hash of the .pub bytes — that lets us rotate the
-// signing subkey (the one held in CI) without requiring a client release. gpgv and librpm validate the
-// master->subkey binding signature inside the .pub natively.
-#define LINUX_SIGNING_MASTER_FINGERPRINTS \
-    { "441B49B9D5AFCCAC158444F4E699B988472B0781" }
+// SHA-256 (lowercase hex) of the DER public keys of the ML-DSA-87 master keys the Linux helper trusts for in-app
+// updates. A master signs subkeys, so CI can change its subkey without a client release; a new master
+// must be added here in a release before any package is signed under it.
+#define LINUX_UPDATE_MLDSA_MASTER_FINGERPRINTS \
+    { "ffc85ce59e17612ee5634b552ee4afb6e947d5246292126b1bb2bdd3f517a3b5" }

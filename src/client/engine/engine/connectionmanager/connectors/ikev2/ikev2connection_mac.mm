@@ -155,12 +155,12 @@ void IKEv2Connection_mac::startConnect()
 
             protocol.IKESecurityAssociationParameters.encryptionAlgorithm = NEVPNIKEv2EncryptionAlgorithmAES256GCM;
             protocol.IKESecurityAssociationParameters.diffieHellmanGroup = NEVPNIKEv2DiffieHellmanGroup20;
-            protocol.IKESecurityAssociationParameters.integrityAlgorithm = NEVPNIKEv2IntegrityAlgorithmSHA256;
+            protocol.IKESecurityAssociationParameters.integrityAlgorithm = NEVPNIKEv2IntegrityAlgorithmSHA384;
             protocol.IKESecurityAssociationParameters.lifetimeMinutes = 1440;
 
             protocol.childSecurityAssociationParameters.encryptionAlgorithm = NEVPNIKEv2EncryptionAlgorithmAES256GCM;
             protocol.childSecurityAssociationParameters.diffieHellmanGroup = NEVPNIKEv2DiffieHellmanGroup20;
-            protocol.childSecurityAssociationParameters.integrityAlgorithm = NEVPNIKEv2IntegrityAlgorithmSHA256;
+            protocol.childSecurityAssociationParameters.integrityAlgorithm = NEVPNIKEv2IntegrityAlgorithmSHA384;
             protocol.childSecurityAssociationParameters.lifetimeMinutes = 1440;
 
             //protocol.disconnectOnSleep = YES;
@@ -284,7 +284,7 @@ bool IKEv2Connection_mac::isDisconnected() const
     return state_ == STATE_DISCONNECTED;
 }
 
-void IKEv2Connection_mac::removeIkev2ConnectionFromOS()
+void IKEv2Connection_mac::removeIkev2ConnectionFromOS(bool isLogout)
 {
     static QWaitCondition waitCondition;
     static QMutex mutex;
@@ -292,7 +292,7 @@ void IKEv2Connection_mac::removeIkev2ConnectionFromOS()
     mutex.lock();
 
     NEVPNManager *manager = [NEVPNManager sharedManager];
-    if (manager)
+    if (isLogout && manager)
     {
         [manager loadFromPreferencesWithCompletionHandler:^(NSError *err)
         {

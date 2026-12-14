@@ -16,7 +16,7 @@ public:
     virtual ~IConnectionFactory() {}
 
     virtual IConnection *createConnection(types::Protocol protocol, QObject *parent, const ConnectRequest &request) = 0;
-    virtual void removeIkev2ConnectionFromOS() = 0;
+    virtual void removeIkev2ConnectionFromOS(bool isLogout) = 0;
 
     // Locally stored credentials for the config-fetching protocol family (today: the cached
     // WireGuard config used under Firewall Always On+). On the factory rather than IConnection

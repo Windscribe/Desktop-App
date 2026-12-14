@@ -240,10 +240,9 @@ void DownloadHelper::removeAutoUpdateInstallerFiles()
     }
 
 #ifdef Q_OS_LINUX
-    // Linux fetches sibling artifacts (.pub for all formats, .asc for .deb, .sig for Arch)
-    // alongside the package; clean those up too so a stale verification artifact from a
-    // prior session can't get paired with a new package.
-    for (const QString &suffix : { QStringLiteral(".pub"), QStringLiteral(".asc"), QStringLiteral(".sig") }) {
+    // Linux fetches a .mldsa signature file alongside the package; clean it up too so a stale one from a prior session
+    // can't get paired with a new package. Older versions fetched .pub, .asc and .sig instead.
+    for (const QString &suffix : { QStringLiteral(".mldsa"), QStringLiteral(".pub"), QStringLiteral(".asc"), QStringLiteral(".sig") }) {
         const QString siblingPath = installerPath + suffix;
         if (QFile::exists(siblingPath)) {
             QFile::remove(siblingPath);

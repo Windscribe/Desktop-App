@@ -3,6 +3,8 @@
 #include <QPointer>
 #include <QVector>
 
+#include <optional>
+
 #include "engine/adaptergatewayinfo.h"
 #include "engine/connectionmanager/attemptstrategy/iconnectionattemptstrategy.h"
 #include "engine/connectionmanager/attemptstrategy/iconnectionattemptstrategyfactory.h"
@@ -222,7 +224,11 @@ public:
         lastCreated_->setTunnelDefaultDns(tunnelDefaultDns_);
         return lastCreated_;
     }
-    void removeIkev2ConnectionFromOS() override { removeIkev2Count_++; }
+    void removeIkev2ConnectionFromOS(bool isLogout) override
+    {
+        removeIkev2Count_++;
+        lastRemoveIkev2IsLogout_ = isLogout;
+    }
     bool hasUsableStoredConfig() const override { return hasUsableStoredConfig_; }
     void removeStoredConfig() override { removeStoredConfigCount_++; }
 
@@ -231,6 +237,7 @@ public:
     FakeConnection *lastCreated() const { return lastCreated_.data(); }
     int createdCount() const { return createdCount_; }
     int removeIkev2Count() const { return removeIkev2Count_; }
+    std::optional<bool> lastRemoveIkev2IsLogout() const { return lastRemoveIkev2IsLogout_; }
     int removeStoredConfigCount() const { return removeStoredConfigCount_; }
     void setHasUsableStoredConfig(bool value) { hasUsableStoredConfig_ = value; }
     int prevTeardownCountAtCreate() const { return prevTeardownCountAtCreate_; }
@@ -253,6 +260,7 @@ private:
     int removeStoredConfigCount_ = 0;
     int createdCount_ = 0;
     int removeIkev2Count_ = 0;
+    std::optional<bool> lastRemoveIkev2IsLogout_;
     int prevTeardownCountAtCreate_ = -1;
     int teardownTotal_ = 0;
 };

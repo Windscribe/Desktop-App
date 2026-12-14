@@ -1,3 +1,13 @@
+2.26.8 (14/12/2026)
+All:
+   * Improved app security by removing weak key exchange protocols (256-bit ECC, ffdhe2048 and ffdhe3072). #2140
+macOS:
+   * Improved IKEv2 PRF to use SHA384. #2137
+   * Fixed Windscribe IKEv2 VPN configuration is removed from System Settings → VPN when the OS restarts. #2138
+Linux:
+   * Improved app security to use ML-DSA app signing. #2141
+
+
 2.26.7 (07/12/2026)
 Windows:
    * Fixed OpenVPN connections sometimes failing right after connecting, because the app checked the OpenVPN management connection before Windows listed it as established. #2134

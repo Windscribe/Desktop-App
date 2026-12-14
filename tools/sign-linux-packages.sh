@@ -1,6 +1,7 @@
 #!/bin/bash
 # Sign every .deb and .rpm in $2 with the GPG key id $1, emitting a detached
-# .asc and a key export .pub alongside each. Used by the sign-linux-packages
+# .asc and a key export .pub alongside each, and with the ML-DSA subkey
+# (tools/sign-linux-update-mldsa.sh) for version $3, emitting a .mldsa. Used by the sign-linux-packages
 # CMake target; invoked once per build_all run when --sign-app is set.
 #
 # Idempotent: re-signing an already-signed package replaces the existing
@@ -18,13 +19,14 @@
 
 set -eu
 
-if [ $# -ne 2 ]; then
-    echo "usage: $0 <gpg-key-fingerprint> <build-exe-dir>" >&2
+if [ $# -ne 3 ]; then
+    echo "usage: $0 <gpg-key-fingerprint> <build-exe-dir> <version>" >&2
     exit 1
 fi
 
 key_id=$(printf '%s' "$1" | tr -d '[:space:]')
 build_exe_dir="$2"
+version="$3"
 
 if [ -z "$key_id" ]; then
     echo "$0: no key id supplied" >&2
@@ -60,6 +62,11 @@ fi
 signed_any=0
 for f in "$build_exe_dir"/*.deb "$build_exe_dir"/*.rpm; do
     echo "[sign-linux-packages] $f"
+    # A package left over from an older build would otherwise be signed as this version.
+    case "$(basename "$f")" in
+        *_"$version"_*) ;;
+        *) echo "$0: $f is not from this build (version $version); remove it" >&2; exit 1 ;;
+    esac
     case "$f" in
         *.rpm)
             rpmsign --define "__gpg $gpg_path" \
@@ -72,6 +79,7 @@ for f in "$build_exe_dir"/*.deb "$build_exe_dir"/*.rpm; do
     # .pub with no primary key that the helper's fingerprint check would reject. The '!' is
     # kept on --local-user above, where it legitimately selects an exact signing (sub)key.
     gpg --batch --yes --armor --output "$f.pub" --export "${key_id%!}"
+    bash "$(dirname "$0")/sign-linux-update-mldsa.sh" "$f" "$version"
     signed_any=1
 done
 

@@ -9,7 +9,7 @@ public:
     explicit ConnectionFactory(Helper *helper) : helper_(helper) {}
 
     IConnection *createConnection(types::Protocol protocol, QObject *parent, const ConnectRequest &request) override;
-    void removeIkev2ConnectionFromOS() override;
+    void removeIkev2ConnectionFromOS(bool isLogout) override;
     bool hasUsableStoredConfig() const override;
     void removeStoredConfig() override;
 

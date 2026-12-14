@@ -8,13 +8,13 @@ pkgdesc="Windscribe CLI Client"
 arch=('x86_64')
 url="https://windscribe.com/download"
 license=('GPL2')
-depends=('nftables' 'c-ares' 'systemd' 'glibc>=2.35' 'glib2' 'zlib' 'brotli' 'gcc-libs' 'dbus' 'sudo' 'shadow' 'procps-ng' 'polkit' 'iproute2' 'iputils' 'iw' 'ethtool' 'psmisc' 'coreutils' 'acl' 'gnupg')
+depends=('nftables' 'c-ares' 'systemd' 'glibc>=2.35' 'glib2' 'zlib' 'brotli' 'gcc-libs' 'dbus' 'sudo' 'shadow' 'procps-ng' 'polkit' 'iproute2' 'iputils' 'iw' 'ethtool' 'psmisc' 'coreutils' 'acl')
 conflicts=('windscribe')
 provides=('windscribe-cli')
 options=('!strip' '!emptydirs' '!debug')
 install=${pkgname}.install
 source=($APP_DOWNLOAD_URL)
-sha512sums=('SKIP')
+sha512sums=("$DEB_SHA512")
 
 package(){
     # Extract package data

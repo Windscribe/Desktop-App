@@ -54,7 +54,7 @@ class ArgHelper:
     options.append((OPTION_NOTARIZE, "Notarizes the app after building (Mac only, CI-only)"))
     options.append(("\nBuild specific components", ""))
     options.append((OPTION_BUILD_APP, "Build the app. On MacOS, also signs."))
-    options.append((OPTION_SIGN_APP, "Sign the app (Windows). Sign Linux packages (.deb/.rpm) after build (Linux). Requires LINUX_SIGNING_GPG_KEY_ID in env on Linux."))
+    options.append((OPTION_SIGN_APP, "Sign the app (Windows). Sign Linux packages (.deb/.rpm) after build (Linux). Requires LINUX_SIGNING_GPG_KEY_ID, LINUX_UPDATE_MLDSA_KEY and LINUX_UPDATE_MLDSA_SIGNED_SUBKEY in env on Linux."))
     options.append((OPTION_BUILD_INSTALLER, "Build the installer. On MacOS, also signs."))
     options.append((OPTION_SIGN_INSTALLER, "Sign the installer (Windows only)"))
     options.append((OPTION_BUILD_BOOTSTRAP, "Build the bootstrap (Windows only)"))

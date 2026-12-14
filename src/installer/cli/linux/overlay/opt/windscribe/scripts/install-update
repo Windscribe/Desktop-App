@@ -51,8 +51,8 @@ if [ -z "$USER_NAME" ]; then
 fi
 : "${WS_XDG:=/run/user/$SUDO_UID}"
 
-# The helper already verified $SRC against the compile-time master fingerprint with gpgv
-# before staging it here, so the native package-manager signature check is redundant. We
+# The helper already verified $SRC with its ML-DSA signature, chained to a compile-time master
+# fingerprint, before staging it here, so the native package-manager signature check is redundant. We
 # skip it per-invocation below rather than importing the master key into the system rpmdb /
 # pacman keyring — an import would grant that key permanent system-wide trust that survives
 # uninstall.

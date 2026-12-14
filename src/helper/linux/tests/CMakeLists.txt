@@ -86,6 +86,19 @@ if(IS_BUILD_TESTS)
     ws_add_test(nftablescontroller)
     set_tests_properties(nftablescontroller PROPERTIES SKIP_RETURN_CODE 77)
 
+    find_package(OpenSSL REQUIRED)
+    add_executable(installerverifier.test
+        installerverifier.test.cpp
+        ../installer_verifier.cpp
+    )
+    target_link_libraries(installerverifier.test PRIVATE
+        OpenSSL::Crypto
+        spdlog::spdlog
+    )
+    set_target_properties(installerverifier.test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+    ws_add_test(installerverifier)
+    set_tests_properties(installerverifier PROPERTIES SKIP_RETURN_CODE 77)
+
     # Reads the integration's NetworkManager drop-in from the installer tree; skips if it ships none.
     add_executable(tunnelinterfacenames.test tunnelinterfacenames.test.cpp)
     target_compile_definitions(tunnelinterfacenames.test PRIVATE

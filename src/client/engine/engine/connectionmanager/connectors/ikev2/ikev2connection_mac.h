@@ -18,7 +18,7 @@ public:
     void startDisconnect() override;
     bool isDisconnected() const override;
 
-    static void removeIkev2ConnectionFromOS();
+    static void removeIkev2ConnectionFromOS(bool isLogout);
     static void closeAppActiveConnection();
 
 private slots:

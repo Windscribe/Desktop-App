@@ -3154,9 +3154,15 @@ void TestConnectionManager::testSetPacketSizePlumbedIntoPrepareEnv()
 
 void TestConnectionManager::testRemoveIkev2ConnectionFromOSForwarded()
 {
-    cm_->removeIkev2ConnectionFromOS();
+    cm_->removeIkev2ConnectionFromOS(true);
 
     QCOMPARE(connectionFactory_->removeIkev2Count(), 1);
+    QCOMPARE(connectionFactory_->lastRemoveIkev2IsLogout(), std::optional<bool>(true));
+
+    cm_->removeIkev2ConnectionFromOS(false);
+
+    QCOMPARE(connectionFactory_->removeIkev2Count(), 2);
+    QCOMPARE(connectionFactory_->lastRemoveIkev2IsLogout(), std::optional<bool>(false));
 }
 
 void TestConnectionManager::testReconnectPreDialIsNoOp()

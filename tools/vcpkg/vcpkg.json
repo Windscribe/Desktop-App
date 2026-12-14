@@ -21,7 +21,10 @@
         "boost-serialization",
         "boost-thread",
         "boost-process",
-        "openssl",
+        {
+            "name": "openssl",
+            "features": [ "tools" ]
+        },
         "openvpn",
         "gtest",
        {    

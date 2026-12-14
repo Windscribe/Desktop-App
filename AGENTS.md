@@ -304,7 +304,9 @@ the `WINDOWS_SIGNING_TOKEN_PASSWORD` environment variable. Enabled with `--sign-
 1. Install Developer ID Application certificate in Keychain
 2. Update `MACOS_CERT_TEAM_ID` in `executable_signature_defs.h`
 
-**Linux**: `--sign-app` signs the .deb/.rpm packages; it needs `LINUX_SIGNING_GPG_KEY_ID` in the environment.
+**Linux**: `--sign-app` signs the .deb/.rpm packages with GnuPG and with the ML-DSA subkey; it needs
+`LINUX_SIGNING_GPG_KEY_ID`, `LINUX_UPDATE_MLDSA_KEY` and `LINUX_UPDATE_MLDSA_SIGNED_SUBKEY` (files made by
+`tools/linux-update-mldsa-keys.sh`) in the environment.
 
 ### Adding New Protocol Support
 
