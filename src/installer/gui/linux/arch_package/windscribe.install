@@ -46,9 +46,11 @@ post_upgrade() {
 }
 
 pre_remove() {
-        killall -q Windscribe || true
+        timeout 10 killall -q -w Windscribe || killall -q -KILL Windscribe || true
         systemctl stop windscribe-helper || true
         systemctl disable windscribe-helper || true
+        nft delete table inet windscribe 2>/dev/null || true
+        ip link del utun420 2>/dev/null || true
         userdel -f windscribe || true
         groupdel -f windscribe || true
         rm -rf /etc/windscribe

@@ -1,3 +1,9 @@
+2.26.9 (22/12/2026)
+Linux:
+   * Fixed PC may freeze when Wi-Fi returns while connected with OpenVPN TCP (DCO). #2142
+   * Fixed uninstalling while connected leaves the firewall on. #2145
+
+
 2.26.8 (14/12/2026)
 All:
    * Improved app security by removing weak key exchange protocols (256-bit ECC, ffdhe2048 and ffdhe3072). #2140

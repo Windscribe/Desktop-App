@@ -1,8 +1,11 @@
+#include <arpa/inet.h>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
 #include <fcntl.h>
 #include <linux/netlink.h>
+#include <netinet/in.h>
 #include <nftables/libnftables.h>
 #include <sched.h>
 #include <string>
@@ -178,6 +181,60 @@ void testChainExistsMatchesKernelState()
     VERIFY(outputChainState() == 0);
 }
 
+int sendFromTunnelWithMark(uint32_t mark)
+{
+    const int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    VERIFY(fd >= 0);
+    VERIFY(setsockopt(fd, SOL_SOCKET, SO_MARK, &mark, sizeof(mark)) == 0);
+    sockaddr_in to = {};
+    to.sin_family = AF_INET;
+    to.sin_port = htons(9);
+    inet_pton(AF_INET, "198.51.100.2", &to.sin_addr);
+    const int err = sendto(fd, "x", 1, 0, reinterpret_cast<sockaddr *>(&to), sizeof(to)) == 1 ? 0 : errno;
+    close(fd);
+    return err;
+}
+
+void testOpenVpnPacketsCannotEnterTheirOwnTunnel()
+{
+    const std::string dev = TunnelInterfaceNames::kOpenVpn;
+    if (system(("ip link add " + dev + " type dummy").c_str()) != 0) {
+        printf("SKIPPED: cannot create a dummy interface\n");
+        return;
+    }
+    VERIFY(system(("ip addr add 198.51.100.1/24 dev " + dev + " && ip link set " + dev + " up").c_str()) == 0);
+    VERIFY(runOnNewContext("flush ruleset\n"));
+    VERIFY(sendFromTunnelWithMark(marks::kOpenVpnFwMark) == 0);
+
+    auto &nft = NftablesController::instance();
+    VERIFY(nft.run(nft::dropOpenVpnLoop()));
+    VERIFY(nft.run(nft::dropOpenVpnLoop()));
+    VERIFY(sendFromTunnelWithMark(marks::kOpenVpnFwMark) == EPERM);
+    VERIFY(sendFromTunnelWithMark(0) == 0);
+
+    VERIFY(nft.run(enableRules()));
+    VERIFY(nft.run(disableRules()));
+    VERIFY(sendFromTunnelWithMark(marks::kOpenVpnFwMark) == EPERM);
+
+    VERIFY(nft.run(nft::ensureChain("st_route_out", "type route hook output priority -150;")
+                   + nft::rule("st_route_out", "meta mark set 1")));
+    VERIFY(sendFromTunnelWithMark(marks::kOpenVpnFwMark) == EPERM);
+
+    VERIFY(system(("ip link del " + dev).c_str()) == 0);
+    VERIFY(runOnNewContext("flush ruleset\n"));
+}
+
+// Programs started by the test keep their capabilities only when the user is mapped to root.
+bool mapUserToRoot(uid_t uid)
+{
+    FILE *f = fopen("/proc/self/uid_map", "w");
+    if (f == nullptr) {
+        return false;
+    }
+    const bool written = fprintf(f, "0 %u 1", uid) > 0;
+    return fclose(f) == 0 && written;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -186,7 +243,8 @@ int main(int argc, char **argv)
         return countNetfilterSockets(false) == 0 ? 0 : 1;
     }
 
-    if (unshare(CLONE_NEWUSER | CLONE_NEWNET) != 0 || !canUseNftables()) {
+    const uid_t uid = geteuid();
+    if (unshare(CLONE_NEWUSER | CLONE_NEWNET) != 0 || !mapUserToRoot(uid) || !canUseNftables()) {
         printf("SKIPPED: cannot use nftables in a user and network namespace\n");
         return kSkipped;
     }
@@ -197,6 +255,7 @@ int main(int argc, char **argv)
     testChildDoesNotInheritNetfilterSockets();
     testReusedContextAfterExternalChanges();
     testChainExistsMatchesKernelState();
+    testOpenVpnPacketsCannotEnterTheirOwnTunnel();
 
     if (g_failures == 0) {
         printf("All nftables controller tests passed\n");

@@ -1,10 +1,15 @@
 #!/bin/bash
 
+if [ $1 != "upgrade" ]; then
+    timeout 10 killall -q -w Windscribe || killall -q -KILL Windscribe || true
+fi
+
 systemctl stop windscribe-helper || true
 systemctl disable windscribe-helper || true
 
 if [ $1 != "upgrade" ]; then
-    killall -q Windscribe || true
+    nft delete table inet windscribe 2>/dev/null || true
+    ip link del utun420 2>/dev/null || true
     deluser windscribe || true
     delgroup windscribe || true
 

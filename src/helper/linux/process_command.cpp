@@ -1,5 +1,6 @@
 #include "process_command.h"
 
+#include <algorithm>
 #include <fcntl.h>
 #include <fstream>
 #include <net/if.h>
@@ -12,6 +13,7 @@
 
 #include "../common/ovpn_mgmt_posix.h"
 #include "../common/ovpn_posix.h"
+#include "../common/process_kill_posix.h"
 #include "../common/spawn_posix.h"
 #include "../common/validation_posix.h"
 #include "clear_wifi_history/clear_wifi_history.h"
@@ -20,6 +22,7 @@
 #include "firewallonboot.h"
 #include "installer_verifier.h"
 #include "network_marks.h"
+#include "nftables/nftablescontroller.h"
 #include "split_tunneling/split_tunneling.h"
 #include "tunnel_interface_names.h"
 #include "utils.h"
@@ -138,6 +141,15 @@ std::string sendConnectStatus(const std::string &pars)
         if (!DnsLeakProtect::disable()) {
             spdlog::error("sendConnectStatus: DNS-leak protection disable failed; port-53 drops may remain installed");
         }
+        // OpenVPN can still be running here, even without its tunnel, and bring the tunnel up again: it needs the rule until it exits.
+        const auto exeNames = Utils::getOpenVpnExeNames();
+        const bool isOpenVpnRunning = std::any_of(exeNames.begin(), exeNames.end(), [](const std::string &exe) {
+            return !ProcessKill::findByExecutableName(exe).empty();
+        });
+        if (!isOpenVpnRunning &&
+            !NftablesController::instance().run(nft::addTable() + nft::deleteChain("ovpn_out"))) {
+            spdlog::error("sendConnectStatus: could not remove the rule that keeps OpenVPN's packets out of its own tunnel");
+        }
     }
 
     return serializeResult(success);
@@ -210,6 +222,11 @@ std::string executeOpenVPN(const std::string &pars, uid_t clientUid)
         if (Utils::executeCommand("ip", {"link", "del", TunnelInterfaceNames::kOpenVpn}) != 0) {
             spdlog::error("executeOpenVPN: could not remove {}; OpenVPN will fail to open it", TunnelInterfaceNames::kOpenVpn);
         }
+    }
+
+    if (!NftablesController::instance().run(nft::dropOpenVpnLoop())) {
+        spdlog::error("executeOpenVPN: could not block OpenVPN's packets from its own tunnel; refusing to start OpenVPN");
+        return serializeResult(false, std::string());
     }
 
     std::vector<std::string> extraArgs;

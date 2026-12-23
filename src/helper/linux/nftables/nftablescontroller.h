@@ -3,6 +3,9 @@
 #include <mutex>
 #include <string>
 
+#include "../network_marks.h"
+#include "../tunnel_interface_names.h"
+
 struct nft_ctx;
 
 // The single nftables table the helper owns (e.g. "inet windscribe"). All firewall, DNS-leak, boot,
@@ -46,6 +49,16 @@ inline std::string deleteChain(const std::string &name)
 inline std::string rule(const std::string &chain, const std::string &expr)
 {
     return "add rule " + kNftTable + " " + chain + " " + expr + "\n";
+}
+
+// When the route to the server is lost, OpenVPN's own packets are routed into its own tunnel, and the kernel's ovpn module
+// then deadlocks on the TCP socket's lock and hangs the machine (#2142). Runs before mangle (-150), where split tunneling
+// replaces the mark, and in its own chain, so it holds with the firewall off.
+inline std::string dropOpenVpnLoop()
+{
+    return addTable() + ensureChain("ovpn_out", "type filter hook output priority -160;")
+         + rule("ovpn_out", std::string("oifname \"") + TunnelInterfaceNames::kOpenVpn + "\" meta mark "
+                + std::to_string(marks::kOpenVpnFwMark) + " drop");
 }
 
 // The private/LAN + multicast (v4) carve-out shared verbatim by the runtime firewall

@@ -86,13 +86,15 @@ fi
 
 %preun
 if [ $1 -eq 0 ]; then
+    timeout 10 killall -q -w Windscribe || killall -q -KILL Windscribe || true
+    systemctl stop windscribe-helper || true
     systemctl disable windscribe-helper || true
+    nft delete table inet windscribe 2>/dev/null || true
+    ip link del utun420 2>/dev/null || true
 fi
 
 %postun
 if [ $1 -eq 0 ]; then
-    killall -q Windscribe || true
-    systemctl stop windscribe-helper || true
     userdel -f windscribe || true
     groupdel -f windscribe || true
     rm -f /usr/bin/windscribe-cli
