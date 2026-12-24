@@ -68,6 +68,39 @@ if(IS_BUILD_TESTS)
     set_target_properties(defaultroutemonitor.test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
     ws_add_test(defaultroutemonitor)
 
+    find_package(RapidJSON CONFIG REQUIRED)
+    add_executable(splittunnelfirewall.test
+        splittunnelfirewall.test.cpp
+        ../firewallcontroller.cpp
+        ../nftables/nftablescontroller.cpp
+        ../split_tunneling/cgroups.cpp
+        ../split_tunneling/hostnames_manager/ip_routes.cpp
+        ../split_tunneling/hostnames_manager/main_route_table.cpp
+        ../utils.cpp
+        ../../common/io_posix.cpp
+        ../../common/spawn_posix.cpp
+        ../../common/validation_posix.cpp
+        ../../../client/client-common/types/ipaddress.cpp
+        ../../../client/client-common/utils/log/debug_trace.cpp
+    )
+    target_compile_definitions(splittunnelfirewall.test PRIVATE DEBUG_TRACE_SPDLOG)
+    target_include_directories(splittunnelfirewall.test PRIVATE
+        ../
+        ../../common
+        ../../../client/client-common
+        ${NFTABLES_INCLUDE_DIR}
+    )
+    target_link_libraries(splittunnelfirewall.test PRIVATE
+        Boost::serialization
+        skyr::skyr-url
+        spdlog::spdlog
+        rapidjson
+        ${NFTABLES_LIB}
+    )
+    set_target_properties(splittunnelfirewall.test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+    ws_add_test(splittunnelfirewall)
+    set_tests_properties(splittunnelfirewall PROPERTIES SKIP_RETURN_CODE 77)
+
     add_executable(nftablescontroller.test
         nftablescontroller.test.cpp
         ../nftables/nftablescontroller.cpp

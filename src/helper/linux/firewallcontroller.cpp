@@ -204,7 +204,7 @@ bool FirewallController::enable(const FirewallConfig &config)
 
 
     std::string buf = nft::addTable();
-    // Build the split-tunnel chains first, in the same transaction: it creates st_in/st_out so the
+    // Build the split-tunnel chains first, in the same transaction: it creates st_ex_*/st_* so the
     // jumps from input/output below resolve, and folding it in keeps the firewall and split-tunnel
     // state consistent with one apply instead of a second nft round-trip.
     buf += buildSplitTunnelRules();
@@ -213,6 +213,12 @@ bool FirewallController::enable(const FirewallConfig &config)
     // chains are untouched.
     buf += nft::ensureChain("input", kInputChainSpec);
     buf += nft::ensureChain("output", kOutputChainSpec);
+    // Exclusive exceptions (excluded apps / per-IP) must be accepted before LAN/RFC1918 drops.
+    // Those drops are terminal, so a late jump never sees packets to an excluded local host.
+    // Inclusive mode leaves these chains empty: its blanket ACCEPT stays on the late jump so the
+    // kill switch and LAN policy still apply to included apps.
+    buf += nft::rule("input", "jump st_ex_in");
+    buf += nft::rule("output", "jump st_ex_out");
     bool rulesOk = true;
     buf += buildFirewallRules(config, localV4Addrs, hasV6Addr, rulesOk);
     if (!rulesOk) {
@@ -220,7 +226,7 @@ bool FirewallController::enable(const FirewallConfig &config)
         // a partial ruleset that would block the connection; return false so the engine retries.
         return false;
     }
-    // Excluded-app / per-IP split-tunnel exceptions must bypass the terminal drop, so jump last.
+    // Inclusive split-tunnel traffic must bypass the terminal drop, so jump last.
     buf += nft::rule("input", "jump st_in");
     buf += nft::rule("output", "jump st_out");
 
@@ -237,9 +243,9 @@ bool FirewallController::disable()
     // routing/NAT/connmark chains are kept while split tunneling is running: turning the firewall off must not stop it.
     // nft::deleteChain (add-then-delete, no hook spec) makes each removal idempotent.
     //
-    // Two transactions: the kernel refuses (EBUSY) to delete st_in/st_out while input/output jump to them, even in a batch that
+    // Two transactions: the kernel refuses (EBUSY) to delete st_ex_in/st_ex_out/st_in/st_out while input/output jump to them, even in a batch that
     // deletes input/output too, and the failed batch would leave the policy-drop chains installed. So input/output (and the
-    // route/NAT/connmark chains when split tunneling is not running) go first, then the now-unreferenced st_in/st_out.
+    // route/NAT/connmark chains when split tunneling is not running) go first, then the now-unreferenced st_ex_in/st_ex_out/st_in/st_out.
     std::string buf = nft::addTable();
     buf += nft::deleteChain("input");
     buf += nft::deleteChain("output");
@@ -267,8 +273,10 @@ bool FirewallController::disable()
         return false;
     }
 
-    // input/output (and their jumps) are gone, so st_in/st_out are now unreferenced and can be removed.
+    // input/output (and their jumps) are gone, so st_ex_in/st_ex_out/st_in/st_out are now unreferenced and can be removed.
     std::string stBuf = nft::addTable();
+    stBuf += nft::deleteChain("st_ex_in");
+    stBuf += nft::deleteChain("st_ex_out");
     stBuf += nft::deleteChain("st_in");
     stBuf += nft::deleteChain("st_out");
     return NftablesController::instance().run(stBuf);
@@ -301,9 +309,11 @@ std::string FirewallController::buildSplitTunnelRules()
     const std::string mark = CGroups::instance().mark();
 
     std::string buf;
-    // st_in/st_out are the firewall's jump targets (input/output unconditionally `jump` them), so they
+    // st_ex_in/st_ex_out/st_in/st_out are the firewall's jump targets (input/output unconditionally `jump` them), so they
     // must exist whenever the firewall is up. They are regular chains (no hook), so re-issuing the
     // create is a true idempotent no-op.
+    buf += nft::ensureChain("st_ex_in");
+    buf += nft::ensureChain("st_ex_out");
     buf += nft::ensureChain("st_in");
     buf += nft::ensureChain("st_out");
 
@@ -327,23 +337,23 @@ std::string FirewallController::buildSplitTunnelRules()
                 add("st_nat_post", "meta cgroup " + classid + " oifname \"" + defaultAdapter_ + "\" masquerade");
             }
             add("st_route_out", "meta cgroup " + classid + " meta mark set " + mark);
-            // Per-IP exceptions + the cgroup accept, in the firewall jump targets so excluded
-            // traffic is permitted past the drop policy.
+            // Per-IP exceptions + the cgroup accept, in the early jump targets so excluded
+            // traffic is permitted before LAN/RFC1918 drops and the terminal drop policy.
             for (const auto &ip : splitTunnelIps_) {
                 if (!ip.isValid()) {
                     continue;
                 }
                 const std::string s = ip.toString();
                 if (ip.isV6()) {
-                    add("st_in",  "ip6 saddr " + s + " accept");
-                    add("st_out", "ip6 daddr " + s + " accept");
+                    add("st_ex_in",  "ip6 saddr " + s + " accept");
+                    add("st_ex_out", "ip6 daddr " + s + " accept");
                 } else {
-                    add("st_in",  "ip saddr " + s + " accept");
-                    add("st_out", "ip daddr " + s + " accept");
+                    add("st_ex_in",  "ip saddr " + s + " accept");
+                    add("st_ex_out", "ip daddr " + s + " accept");
                 }
             }
-            add("st_in",  "meta cgroup " + classid + " accept");
-            add("st_out", "meta cgroup " + classid + " accept");
+            add("st_ex_in",  "meta cgroup " + classid + " accept");
+            add("st_ex_out", "meta cgroup " + classid + " accept");
         } else {
             // Inclusive: everything NOT in the cgroup bypasses the tunnel. connmark carries the mark
             // across the reply path. The egress MARK, the reply-path restore, and the ingress connmark

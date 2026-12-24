@@ -13,9 +13,10 @@
 //
 // Table layout (this class owns the firewall and split-tunnel chains; the dnsleaks chain is owned
 // by the DNS-leak path, the wg_* chains by WireGuardAdapter, all in the same table):
-//   chain input  { type filter hook input  priority -10; policy drop; ... ; jump st_in  }
-//   chain output { type filter hook output priority -10; policy drop; ... ; jump st_out }
-//   chain st_in / st_out               regular chains, split-tunnel exceptions (cgroup/per-IP ACCEPTs)
+//   chain input  { type filter hook input  priority -10; policy drop; jump st_ex_in; ... ; jump st_in  }
+//   chain output { type filter hook output priority -10; policy drop; jump st_ex_out; ... ; jump st_out }
+//   chain st_ex_in / st_ex_out         regular chains, exclusive exceptions (cgroup/per-IP), jumped first
+//   chain st_in / st_out               regular chains, inclusive split-tunnel blanket ACCEPT, jumped last
 //   chain st_route_out                 type route hook output  (mangle): connmark restore + cgroup MARK
 //   chain st_nat_post                  type nat   hook postrouting (srcnat): masquerade
 //   chain st_pre_cm                    type filter hook prerouting (mangle): connmark set
@@ -95,9 +96,9 @@ private:
                                      const std::vector<std::string> &localV4Addrs,
                                      bool hasV6Addr, bool &ok);
     // Emits the `add/delete/add chain` + rule lines for the split-tunnel chains
-    // (st_in/st_out/st_route_out/st_nat_post/st_pre_cm) from the current split-tunnel state, WITHOUT
+    // (st_ex_in/st_ex_out/st_in/st_out/st_route_out/st_nat_post/st_pre_cm) from the current split-tunnel state, WITHOUT
     // the enclosing `add table`. enable() folds this into its own transaction (so the input/output
-    // jumps to st_in/st_out resolve); applySplitTunnel() wraps it in a standalone transaction.
+    // jumps to st_ex_in/st_ex_out/st_in/st_out resolve); applySplitTunnel() wraps it in a standalone transaction.
     std::string buildSplitTunnelRules();
 
     // Local-machine introspection performed in the privileged helper (not trusted from the client):
